@@ -3,491 +3,707 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#171233" />
-<title>Harkant Dokan — Admin</title>
+<meta name="theme-color" content="#6d28d9" />
+<title>Harkant Dokan — Shop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
 <style>
+/* ============ BASE ============ */
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
-  --primary:#6d28d9;--primary-dark:#5b21b6;--primary-light:#f1ecfd;
-  --sidebar:#171233;--sidebar-hover:#241c4d;
-  --bg:#f6f5fb;--card:#ffffff;--text:#1b1930;--muted:#6b7280;--border:#e8e5f2;
-  --green:#10b981;--red:#ef4444;--amber:#f59e0b;--blue:#3b82f6;
-  --radius:14px;--shadow:0 6px 24px rgba(31,22,74,.08);
+  --primary:#6d28d9;
+  --primary-dark:#5b21b6;
+  --primary-light:#f1ecfd;
+  --accent:#f59e0b;
+  --bg:#f6f5fb;
+  --card:#ffffff;
+  --text:#1b1930;
+  --muted:#6b7280;
+  --border:#e8e5f2;
+  --green:#10b981;
+  --red:#ef4444;
+  --radius:16px;
+  --shadow:0 6px 24px rgba(31,22,74,.08);
+  --header-h:60px;
+  --nav-h:64px;
   --sb:env(safe-area-inset-bottom,0px);
 }
-body{font-family:'Poppins',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.45;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Poppins',system-ui,-apple-system,sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;line-height:1.45;
+  overflow-x:hidden;
+  padding-top:var(--header-h);
+  padding-bottom:calc(var(--nav-h) + var(--sb) + 10px);
+  -webkit-tap-highlight-color:transparent;
+}
+body.modal-open{overflow:hidden}
 img{max-width:100%;display:block}
-button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
 button{cursor:pointer;border:none;background:none}
 a{text-decoration:none;color:inherit}
-::-webkit-scrollbar{height:7px;width:7px}
+::-webkit-scrollbar{height:6px;width:6px}
 ::-webkit-scrollbar-thumb{background:#d8d4ea;border-radius:8px}
 
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* ============ AUTH SCREEN ============ */
-.auth-screen{
-  position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:20px;
-  background:linear-gradient(135deg,#171233,#2a1b56 55%,#6d28d9);
-}
-.auth-screen.hide{display:none}
-.auth-card{width:100%;max-width:400px;background:#fff;border-radius:22px;padding:32px 26px;box-shadow:0 30px 80px rgba(0,0,0,.45);animation:pop .35s ease}
-.auth-logo{
-  width:56px;height:56px;border-radius:17px;margin:0 auto 18px;display:grid;place-items:center;
-  font-size:22px;color:#fff;background:linear-gradient(135deg,var(--primary),#a855f7);
-  box-shadow:0 10px 26px rgba(109,40,217,.4);
-}
-.auth-card h1{font-size:19px;font-weight:700;text-align:center;margin-bottom:4px}
-.auth-card p.sub{font-size:12.5px;color:var(--muted);text-align:center;margin-bottom:22px}
-
-/* ============ LAYOUT ============ */
-#adminApp{display:none}
-#adminApp.show{display:block}
-
-.sidebar{
-  position:fixed;top:0;left:0;bottom:0;width:240px;background:var(--sidebar);color:#cfcbe6;
-  padding:18px 0;z-index:700;display:flex;flex-direction:column;transition:transform .3s ease;
-}
-.sidebar-brand{display:flex;align-items:center;gap:11px;padding:0 20px 20px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:10px}
-.sidebar-logo{
-  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:15px;color:#fff;
-  background:linear-gradient(135deg,var(--primary),#a855f7);
-}
-.sidebar-brand h2{font-size:14.5px;font-weight:700;color:#fff;line-height:1.2}
-.sidebar-brand h2 em{font-style:normal;color:#a78bfa}
-.sidebar-brand span{font-size:10px;color:#8d87b5;letter-spacing:.6px;text-transform:uppercase}
-
-.sidebar-nav{flex:1;overflow-y:auto;padding:6px 0}
-.sidebar-link{
-  display:flex;align-items:center;gap:13px;padding:12px 20px;font-size:13.5px;font-weight:500;
-  color:#b9b4d6;border-left:3px solid transparent;transition:all .2s;width:100%;text-align:left;
-}
-.sidebar-link i{width:18px;font-size:14px;text-align:center}
-.sidebar-link:hover{background:var(--sidebar-hover);color:#fff}
-.sidebar-link.active{background:linear-gradient(90deg,rgba(109,40,217,.45),transparent);color:#fff;border-left-color:var(--primary)}
-.sidebar-link.danger{color:#fca5a5}
-.sidebar-link.danger i{color:#f87171}
-
-.sidebar-foot{padding:14px 20px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;color:#8d87b5}
-.sidebar-foot b{display:block;color:#cfcbe6;font-size:11.5px;font-weight:500;word-break:break-all}
-
-.main{margin-left:240px;min-height:100vh;padding-bottom:30px;transition:margin .3s ease}
-
-.topbar{
-  position:sticky;top:0;z-index:500;height:60px;display:flex;align-items:center;gap:12px;
-  padding:0 20px;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);
+/* ============ HEADER ============ */
+.app-header{
+  position:fixed;top:0;left:0;right:0;height:var(--header-h);z-index:900;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(14px);
   border-bottom:1px solid var(--border);
 }
-.hamburger{width:40px;height:40px;border-radius:12px;display:none;place-items:center;font-size:16px}
-.hamburger:active{background:var(--primary-light)}
-.topbar h1{font-size:16px;font-weight:600;flex:1}
-.topbar .who{font-size:11.5px;color:var(--muted);display:none}
-@media(min-width:700px){.topbar .who{display:block}}
-
-.section{display:none;padding:20px}
-.section.active{display:block;animation:fade .25s ease}
-.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
-.section-head h2{font-size:17px;font-weight:600}
-.section-head p{font-size:12px;color:var(--muted);margin-top:2px}
-
-/* ============ STATS ============ */
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
-.stat-card{
-  background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);
-  display:flex;align-items:center;gap:14px;animation:fade .3s ease;
+.header-inner{height:100%;max-width:1400px;margin:0 auto;padding:0 14px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:9px}
+.brand-logo{
+  width:34px;height:34px;border-radius:11px;color:#fff;font-size:14px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--primary),#a855f7);
+  box-shadow:0 4px 12px rgba(109,40,217,.35);
 }
-.stat-icon{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;color:#fff;font-size:17px;flex-shrink:0}
-.stat-card h4{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
-.stat-card b{font-size:22px;font-weight:700;line-height:1.1}
+.brand-name{font-size:17px;font-weight:700;letter-spacing:-.3px;white-space:nowrap}
+.brand-name em{font-style:normal;color:var(--primary)}
+.header-actions{display:flex;align-items:center;gap:4px}
+.icon-btn{position:relative;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:16px;transition:background .2s}
+.icon-btn:active{background:var(--primary-light)}
+.dot{position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:#c7c5d6;border:2px solid #fff;transition:background .3s,box-shadow .3s}
+.dot.online{background:var(--green);box-shadow:0 0 0 3px rgba(16,185,129,.18)}
 
-/* ============ TABLES ============ */
-.table-wrap{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:720px}
-th{
-  background:#faf9fe;text-align:left;font-size:11px;font-weight:600;color:var(--muted);
-  padding:13px 14px;white-space:nowrap;text-transform:uppercase;letter-spacing:.5px;
+/* ============ BOTTOM NAV ============ */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:900;
+  height:calc(var(--nav-h) + var(--sb));padding-bottom:var(--sb);
+  background:rgba(255,255,255,.96);backdrop-filter:blur(14px);
+  border-top:1px solid var(--border);display:flex;
 }
-td{padding:12px 14px;border-top:1px solid var(--border);font-size:13px;vertical-align:middle}
-tbody tr{transition:background .15s}
-tbody tr:hover td{background:#fbfaff}
-.thumb{width:44px;height:44px;border-radius:10px;object-fit:cover;background:#f1f0f7}
-.cell-name{font-weight:600;font-size:13px}
-.cell-sub{font-size:11px;color:var(--muted);margin-top:1px}
-.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;letter-spacing:.2px}
-
-/* ============ BUTTONS ============ */
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:12px;
-  background:var(--primary);color:#fff;font-size:13px;font-weight:600;transition:transform .15s,opacity .2s,background .2s;
-  width:auto;
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:500;color:var(--muted);position:relative;transition:color .2s}
+.nav-item i{font-size:18px;transition:transform .2s}
+.nav-item.active{color:var(--primary);font-weight:600}
+.nav-item.active i{transform:translateY(-2px)}
+.badge{
+  position:absolute;top:7px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;
+  background:var(--red);color:#fff;font-size:9.5px;font-weight:700;display:grid;place-items:center;line-height:1;
+  box-shadow:0 2px 6px rgba(239,68,68,.4);
 }
-.btn:active{transform:scale(.97)}
-.btn:disabled{opacity:.6;pointer-events:none}
-.btn-sm{padding:8px 12px;font-size:12px;border-radius:10px}
-.btn-ghost{background:#f2f1f8;color:var(--text)}
-.btn-outline{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}
-.btn-danger{background:var(--red)}
-.btn-icon{width:34px;height:34px;padding:0;border-radius:10px}
 
-/* ============ FORM FIELDS ============ */
+/* ============ VIEWS ============ */
+.view{display:none}
+.view.active{display:block;animation:fadeUp .28s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.page-title{padding:16px 14px 4px;font-size:19px;font-weight:600}
+.page-sub{padding:0 14px 12px;font-size:12.5px;color:var(--muted)}
+
+/* ============ SLIDER ============ */
+.slider{position:relative;margin:12px 14px;height:172px;border-radius:18px;overflow:hidden;background:#241a45;box-shadow:var(--shadow)}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .7s ease}
+.slide.active{opacity:1}
+.slide img{width:100%;height:100%;object-fit:cover}
+.slide-fallback{
+  width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  background:linear-gradient(135deg,#2a1b56,#6d28d9 55%,#a855f7);color:#fff;text-align:center;padding:16px;
+}
+.slide-fallback h2{font-size:22px;font-weight:700;letter-spacing:.5px}
+.slide-fallback p{font-size:11.5px;opacity:.85;font-weight:300}
+.slider-btn{
+  position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;
+  background:rgba(255,255,255,.9);color:#2a1b56;display:grid;place-items:center;font-size:12px;
+  box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:3;transition:transform .15s;
+}
+.slider-btn:active{transform:translateY(-50%) scale(.9)}
+.slider-btn.prev{left:10px}
+.slider-btn.next{right:10px}
+.slider-dots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:3}
+.slider-dots span{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5);transition:all .3s;cursor:pointer}
+.slider-dots span.active{width:20px;border-radius:4px;background:#fff}
+
+/* ============ SECTION HEADS ============ */
+.section-head{display:flex;align-items:baseline;justify-content:space-between;padding:16px 14px 10px}
+.section-head h2{font-size:16px;font-weight:600}
+.section-head .count{font-size:11.5px;color:var(--muted)}
+
+/* ============ CATEGORY BUBBLES ============ */
+.category-row{display:flex;gap:9px;overflow-x:auto;padding:2px 14px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.category-row::-webkit-scrollbar{display:none}
+.cat-bubble{
+  flex:0 0 auto;padding:9px 16px;border-radius:999px;font-size:12.5px;font-weight:600;
+  background:#fff;color:var(--c,var(--primary));border:1.6px solid var(--c,var(--primary));
+  transition:all .2s;white-space:nowrap;
+}
+.cat-bubble.active{background:var(--c,var(--primary));color:#fff;box-shadow:0 6px 16px rgba(109,40,217,.25)}
+.cat-bubble:active{transform:scale(.96)}
+
+/* ============ PRODUCT GRID ============ */
+.product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 14px 20px}
+.product-card{
+  position:relative;background:var(--card);border-radius:15px;overflow:hidden;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;cursor:pointer;transition:transform .18s,box-shadow .18s;
+  animation:fadeUp .3s ease;
+}
+.product-card:active{transform:scale(.975)}
+.p-img{position:relative;aspect-ratio:1/1;background:#f1f0f7;overflow:hidden}
+.p-img img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.product-card:hover .p-img img{transform:scale(1.06)}
+.p-body{padding:10px;display:flex;flex-direction:column;gap:4px;flex:1}
+.p-cat{font-size:9.5px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.5px}
+.p-name{font-size:13px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
+.p-price{font-size:14.5px;font-weight:700;color:var(--text)}
+.btn-add{
+  margin-top:auto;background:var(--primary);color:#fff;border-radius:10px;padding:9px;
+  font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:background .2s,transform .15s;
+}
+.btn-add:active{transform:scale(.96);background:var(--primary-dark)}
+.wish-btn{
+  position:absolute;top:8px;right:8px;width:31px;height:31px;border-radius:50%;
+  background:rgba(255,255,255,.95);display:grid;place-items:center;font-size:13px;color:#b9b6cc;
+  box-shadow:0 2px 10px rgba(0,0,0,.13);transition:transform .15s,color .2s;z-index:2;
+}
+.wish-btn.active{color:var(--red)}
+.wish-btn:active{transform:scale(.88)}
+
+/* ============ SEARCH ============ */
+.search-wrap{padding:16px 14px 8px}
+.search-bar{
+  display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:13px 16px;
+  box-shadow:var(--shadow);border:1.5px solid transparent;transition:border-color .2s;
+}
+.search-bar:focus-within{border-color:var(--primary)}
+.search-bar i{color:var(--muted);font-size:14px}
+.search-bar input{flex:1;border:none;outline:none;background:none;font-size:14px}
+
+/* ============ CART / WISHLIST ============ */
+.list-wrap{padding:0 14px 20px}
+.cart-item{
+  display:flex;gap:12px;background:#fff;border-radius:15px;padding:10px;margin-bottom:10px;
+  box-shadow:var(--shadow);animation:fadeUp .25s ease;
+}
+.cart-item img{width:76px;height:76px;border-radius:11px;object-fit:cover;background:#f1f0f7;flex-shrink:0}
+.ci-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.ci-info h4{font-size:13px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ci-price{font-size:12px;color:var(--muted);font-weight:500}
+.qty{display:flex;align-items:center;gap:12px;background:#f6f5fb;border-radius:9px;padding:4px 6px;width:fit-content;margin-top:2px}
+.qty button{width:24px;height:24px;border-radius:7px;background:#fff;display:grid;place-items:center;font-size:10px;color:var(--primary);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.qty span{font-size:13px;font-weight:600;min-width:16px;text-align:center}
+.ci-right{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between}
+.ci-total{font-size:14px;font-weight:700;color:var(--primary)}
+.ci-remove{width:30px;height:30px;border-radius:9px;background:#fef2f2;color:var(--red);display:grid;place-items:center;font-size:12px}
+.cart-summary{background:#fff;border-radius:15px;padding:16px;box-shadow:var(--shadow);margin-top:6px}
+.sum-row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px}
+.sum-row.total{font-size:17px;font-weight:700;color:var(--text);border-top:1px dashed var(--border);padding-top:12px;margin-top:4px;margin-bottom:14px}
+.wl-actions{display:flex;gap:8px;margin-top:6px}
+.wl-actions .btn{padding:9px;font-size:11.5px;border-radius:10px}
+
+/* ============ ORDERS ============ */
+.order-card{background:#fff;border-radius:15px;box-shadow:var(--shadow);padding:14px;margin-bottom:12px;animation:fadeUp .25s ease}
+.order-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-bottom:10px;border-bottom:1px dashed var(--border)}
+.order-id{font-size:12.5px;font-weight:700}
+.order-date{font-size:10.5px;color:var(--muted);margin-top:2px}
+.status-chip{padding:5px 11px;border-radius:999px;font-size:10.5px;font-weight:700;color:#fff;white-space:nowrap}
+.order-items{padding:10px 0;display:flex;flex-direction:column;gap:7px}
+.oi-row{display:flex;justify-content:space-between;gap:10px;font-size:12px}
+.oi-row .nm{color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oi-row .qtyx{color:var(--primary);font-weight:600;flex-shrink:0}
+.order-foot{border-top:1px dashed var(--border);padding-top:10px;display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:var(--muted)}
+.order-foot .row{display:flex;gap:6px;align-items:flex-start}
+.order-foot .row i{color:var(--primary);width:14px;margin-top:2px;flex-shrink:0}
+.order-total{display:flex;justify-content:space-between;font-size:15px;font-weight:700;color:var(--text);padding-top:8px;margin-top:2px;border-top:1px dashed var(--border)}
+
+/* ============ PROFILE ============ */
+.profile-card{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:22px 18px;text-align:center;margin:0 14px 16px}
+.avatar{
+  width:76px;height:76px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;
+  font-size:28px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--primary),#a855f7);box-shadow:0 8px 22px rgba(109,40,217,.3);
+}
+.profile-card h3{font-size:17px;font-weight:600}
+.profile-card .muted{font-size:12.5px;color:var(--muted);margin-bottom:16px}
+.profile-list{list-style:none;text-align:left;margin-bottom:18px}
+.profile-list li{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);font-size:13px}
+.profile-list li:last-child{border-bottom:none}
+.profile-list li i{color:var(--primary);width:18px;font-size:13px}
+.profile-list li span{color:var(--muted);flex:1}
+.profile-list li b{font-weight:600;font-size:12.5px;word-break:break-all;text-align:right}
+
+/* ============ STATIC PAGES ============ */
+.static-card{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:20px;margin:0 14px 16px}
+.static-card h3{font-size:15px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+.static-card h3 i{color:var(--primary)}
+.static-card p{font-size:13px;color:#4b4a63;line-height:1.7;margin-bottom:12px}
+.static-card ul{list-style:none;font-size:13px;color:#4b4a63}
+.static-card ul li{display:flex;gap:9px;padding:6px 0;align-items:flex-start}
+.static-card ul li i{color:var(--green);font-size:11px;margin-top:4px}
+
+/* ============ FORMS ============ */
 .field{margin-bottom:12px}
 .field label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
 .field input,.field textarea,.field select{
   width:100%;padding:12px 14px;border:1.6px solid var(--border);border-radius:12px;
   background:#fbfaff;font-size:13.5px;outline:none;transition:border-color .2s,box-shadow .2s,background .2s;
 }
-.field textarea{resize:vertical;min-height:86px}
+.field textarea{resize:vertical;min-height:90px}
 .field input:focus,.field textarea:focus,.field select:focus{
   border-color:var(--primary);background:#fff;box-shadow:0 0 0 3.5px rgba(109,40,217,.12);
 }
+.btn{
+  width:100%;padding:13px;border-radius:12px;background:var(--primary);color:#fff;
+  font-weight:600;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .15s,opacity .2s,background .2s;
+}
+.btn:active{transform:scale(.975)}
+.btn:disabled{opacity:.6;pointer-events:none}
+.btn-outline{background:#fff;color:var(--primary);border:1.6px solid var(--primary)}
+.btn-danger{background:var(--red)}
+.btn-ghost{background:#f2f1f8;color:var(--text)}
+.btn-sm{padding:10px;font-size:12.5px}
 
 /* ============ MODALS ============ */
 .modal{
   position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;
   padding:16px;background:rgba(20,14,45,.55);backdrop-filter:blur(4px);
 }
-.modal.open{display:flex;animation:fade .2s}
+.modal.open{display:flex;animation:fadeIn .2s}
 .modal-card{
-  width:100%;max-width:460px;max-height:88vh;overflow-y:auto;background:#fff;border-radius:20px;
-  padding:22px;position:relative;box-shadow:0 24px 70px rgba(0,0,0,.32);animation:pop .26s ease;
+  width:100%;max-width:440px;max-height:88vh;overflow-y:auto;background:#fff;
+  border-radius:20px;padding:22px;position:relative;
+  box-shadow:0 24px 70px rgba(0,0,0,.32);animation:pop .26s ease;
 }
 .modal-close{
   position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;
-  background:#f2f1f8;display:grid;place-items:center;color:var(--muted);font-size:13px;
+  background:#f2f1f8;display:grid;place-items:center;color:var(--muted);font-size:13px;z-index:3;
 }
 .modal-title{font-size:16px;font-weight:600;margin-bottom:16px;padding-right:36px}
 .modal-text{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:18px}
 .modal-actions{display:flex;gap:10px;margin-top:6px}
-.modal-actions .btn{flex:1}
 
-/* ============ STATUS SELECT ============ */
-.status-select{
-  padding:7px 10px;border-radius:9px;border:1.5px solid var(--border);background:#fff;
-  font-size:12px;font-weight:600;outline:none;cursor:pointer;min-width:118px;
+/* Auth */
+.auth-tabs{display:flex;background:#f4f2fb;border-radius:12px;padding:4px;margin-bottom:18px}
+.auth-tab{flex:1;padding:10px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted);transition:all .2s}
+.auth-tab.active{background:#fff;color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.auth-error{
+  background:#fef2f2;color:#b91c1c;font-size:12px;font-weight:500;padding:10px 12px;
+  border-radius:10px;margin-bottom:12px;display:none;border-left:3px solid var(--red);
 }
-.status-select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(109,40,217,.12)}
+.auth-error.show{display:block;animation:fadeUp .2s}
+.auth-hint{font-size:11px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.6}
 
-/* ============ SLIDER GRID ============ */
-.slider-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-.slider-card{
-  background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;
-  animation:fade .3s ease;display:flex;flex-direction:column;
+/* Product modal */
+.pm-img{border-radius:15px;overflow:hidden;background:#f1f0f7;aspect-ratio:1/1;margin-bottom:14px}
+.pm-img img{width:100%;height:100%;object-fit:cover}
+.pm-title{font-size:18px;font-weight:600;margin:6px 0 4px;line-height:1.3}
+.pm-price{font-size:20px;font-weight:700;color:var(--primary);margin-bottom:10px}
+.pm-desc{font-size:13px;color:#4b4a63;line-height:1.7;margin-bottom:18px;white-space:pre-wrap}
+.pm-actions{display:flex;gap:10px}
+.pm-actions .btn{flex:1}
+.modal-wish{
+  position:static;width:50px;height:50px;font-size:17px;border:1.6px solid var(--border);
+  background:#fff;box-shadow:none;flex-shrink:0;
 }
-.slider-card .prev-img{aspect-ratio:16/9;background:#f1f0f7;overflow:hidden}
-.slider-card .prev-img img{width:100%;height:100%;object-fit:cover}
-.slider-card .meta{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
-.slider-card .url{
-  font-size:11px;color:var(--muted);word-break:break-all;line-height:1.5;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-}
-.slider-card .btn{margin-top:auto}
 
-/* ============ EMPTY STATE ============ */
-.empty-state{text-align:center;padding:50px 24px;animation:fade .3s ease}
-.empty-state i{font-size:42px;color:#d8d4ea;margin-bottom:14px}
-.empty-state h3{font-size:15px;font-weight:600;margin-bottom:6px}
-.empty-state p{font-size:12.5px;color:var(--muted);line-height:1.6}
-
-/* ============ TOASTS ============ */
-#toasts{position:fixed;top:16px;left:0;right:0;z-index:2000;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 14px}
+/* Toasts */
+#toasts{position:fixed;top:calc(var(--header-h) + 12px);left:0;right:0;z-index:2000;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 14px}
 .toast{
   display:flex;align-items:center;gap:9px;background:#1b1930;color:#fff;padding:12px 18px;border-radius:13px;
-  font-size:12.5px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:pop .25s ease;max-width:100%;
+  font-size:12.5px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.28);animation:pop .25s ease;max-width:100%;
 }
 .toast.out{opacity:0;transform:translateY(-10px);transition:all .3s}
 .toast.success{background:#065f46}
 .toast.error{background:#991b1b}
+.toast i{font-size:13px}
 
-/* ============ MOBILE NAV ============ */
-.mobile-nav{
-  display:none;position:fixed;bottom:0;left:0;right:0;z-index:600;
-  height:calc(64px + var(--sb));padding-bottom:var(--sb);background:rgba(255,255,255,.97);
-  backdrop-filter:blur(12px);border-top:1px solid var(--border);
-}
-.mobile-nav button{
-  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  font-size:10px;font-weight:500;color:var(--muted);transition:color .2s;
-}
-.mobile-nav button i{font-size:17px}
-.mobile-nav button.active{color:var(--primary);font-weight:600}
+/* Empty states */
+.empty-state{text-align:center;padding:50px 24px;animation:fadeUp .3s ease}
+.empty-state i{font-size:44px;color:#d8d4ea;margin-bottom:16px}
+.empty-state h3{font-size:15px;font-weight:600;margin-bottom:6px}
+.empty-state p{font-size:12.5px;color:var(--muted);margin-bottom:18px;line-height:1.6}
+.empty-state .btn{max-width:220px;margin:0 auto}
 
-.overlay{
-  position:fixed;inset:0;background:rgba(20,14,45,.55);z-index:650;display:none;
+/* Menu overlay */
+.menu-overlay{
+  position:fixed;inset:0;z-index:1100;background:rgba(20,14,45,.6);backdrop-filter:blur(4px);
+  display:none;align-items:flex-end;justify-content:center;
 }
-.overlay.show{display:block;animation:fade .2s}
+.menu-overlay.open{display:flex;animation:fadeIn .2s}
+.menu-sheet{
+  width:100%;max-width:520px;background:#fff;border-radius:22px 22px 0 0;
+  padding:20px 0 calc(20px + var(--sb));animation:slideUp .3s ease;max-height:88vh;overflow-y:auto;
+}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
+.menu-head{display:flex;align-items:center;justify-content:space-between;padding:0 20px 16px;border-bottom:1px solid var(--border)}
+.menu-user{display:flex;align-items:center;gap:11px}
+.menu-avatar{
+  width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px;
+  color:#fff;background:linear-gradient(135deg,var(--primary),#a855f7);
+}
+.menu-user h4{font-size:14px;font-weight:600}
+.menu-user p{font-size:11.5px;color:var(--muted)}
+.menu-close{width:36px;height:36px;border-radius:50%;background:#f2f1f8;display:grid;place-items:center;color:var(--muted)}
+.menu-links{padding:10px 12px 0;display:flex;flex-direction:column;gap:2px}
+.menu-link{
+  display:flex;align-items:center;gap:13px;padding:14px 14px;border-radius:13px;font-size:13.5px;font-weight:500;
+  transition:background .2s;width:100%;text-align:left;color:var(--text);
+}
+.menu-link:active{background:var(--primary-light)}
+.menu-link i:first-child{width:20px;color:var(--primary);font-size:15px}
+.menu-link .chev{margin-left:auto;color:#c7c5d6;font-size:11px}
+.menu-link.danger{color:var(--red)}
+.menu-link.danger i:first-child{color:var(--red)}
+
+/* Loading */
+.loader{display:flex;justify-content:center;padding:44px}
+.loader i{font-size:24px;color:var(--primary);animation:spin .8s linear infinite}
 
 /* ============ RESPONSIVE ============ */
-@media(max-width:900px){
-  .sidebar{transform:translateX(-100%)}
-  .sidebar.open{transform:none;box-shadow:14px 0 40px rgba(0,0,0,.35)}
-  .main{margin-left:0;padding-bottom:calc(78px + var(--sb))}
-  .hamburger{display:grid}
-  .mobile-nav{display:flex}
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .section{padding:16px}
-  .topbar{padding:0 14px}
+@media(min-width:640px){
+  .slider{height:265px;margin:16px 24px;border-radius:20px}
+  .slider-fallback h2{font-size:32px}
+  .section-head{padding:20px 24px 12px}
+  .category-row{padding:2px 24px 16px}
+  .product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:0 24px 26px}
+  .list-wrap,.search-wrap,.page-title,.page-sub{padding-left:24px;padding-right:24px}
+  .profile-card,.static-card{margin-left:24px;margin-right:24px}
+  .p-name{font-size:14px}
+}
+@media(min-width:900px){
+  .slider{height:340px;margin:20px 40px}
+  .section-head{padding:24px 40px 14px}
+  .category-row{padding:2px 40px 18px}
+  .product-grid{grid-template-columns:repeat(4,minmax(0,1fr));padding:0 40px 34px}
+  .list-wrap,.search-wrap,.page-title,.page-sub{padding-left:40px;padding-right:40px}
+  .profile-card,.static-card{margin-left:40px;margin-right:40px}
+  .list-wrap{max-width:820px}
+  .bottom-nav{max-width:720px;left:50%;transform:translateX(-50%);border-radius:20px 20px 0 0;border-left:1px solid var(--border);border-right:1px solid var(--border)}
+  .header-inner{padding:0 40px}
+}
+@media(min-width:1200px){
+  .product-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 @media(max-width:520px){
   .modal{align-items:flex-end;padding:0}
   .modal-card{border-radius:22px 22px 0 0;max-height:92vh;padding-bottom:calc(22px + var(--sb))}
-  .stat-card{padding:14px;gap:11px}
-  .stat-icon{width:42px;height:42px;font-size:15px}
-  .stat-card b{font-size:19px}
-  .slider-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-}
-@media(min-width:1400px){
-  .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 </style>
 </head>
 <body>
 
-<!-- ================= AUTH SCREEN ================= -->
-<div class="auth-screen" id="authScreen">
-  <div class="auth-card">
-    <div class="auth-logo"><i class="fa-solid fa-store"></i></div>
-    <h1>Harkant Dokan</h1>
-    <p class="sub">Admin Dashboard — Sign in to continue</p>
-
-    <div class="auth-error" id="authError" style="display:none;background:#fef2f2;color:#b91c1c;font-size:12px;font-weight:500;padding:10px 12px;border-radius:10px;margin-bottom:12px;border-left:3px solid #ef4444"></div>
-
-    <form id="loginForm">
-      <div class="field">
-        <label for="adminEmail">Email Address</label>
-        <input id="adminEmail" type="email" placeholder="admin@harkantdokan.com" autocomplete="email" required />
-      </div>
-      <div class="field">
-        <label for="adminPassword">Password</label>
-        <input id="adminPassword" type="password" placeholder="••••••••" autocomplete="current-password" required />
-      </div>
-      <button class="btn" type="submit" id="loginSubmit" style="width:100%">
-        <i class="fa-solid fa-right-to-bracket"></i> Sign In
+<!-- ================= HEADER ================= -->
+<header class="app-header">
+  <div class="header-inner">
+    <a href="#home" class="brand">
+      <span class="brand-logo"><i class="fa-solid fa-store"></i></span>
+      <span class="brand-name">Harkant <em>Dokan</em></span>
+    </a>
+    <div class="header-actions">
+      <a href="#search" class="icon-btn" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></a>
+      <button class="icon-btn" id="authIndicator" aria-label="Account">
+        <i class="fa-regular fa-user"></i>
+        <span class="dot" id="authDot"></span>
       </button>
-    </form>
+    </div>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ================= HOME ================= -->
+  <section id="view-home" class="view active">
+    <div class="slider" id="slider">
+      <div id="slides"></div>
+      <button class="slider-btn prev" id="slidePrev" aria-label="Previous"><i class="fa-solid fa-chevron-left"></i></button>
+      <button class="slider-btn next" id="slideNext" aria-label="Next"><i class="fa-solid fa-chevron-right"></i></button>
+      <div class="slider-dots" id="sliderDots"></div>
+    </div>
+
+    <div class="section-head"><h2>Categories</h2></div>
+    <div class="category-row" id="categoryRow"></div>
+
+    <div class="section-head">
+      <h2 id="productsTitle">All Products</h2>
+      <span class="count" id="productCount"></span>
+    </div>
+    <div class="product-grid" id="homeGrid"></div>
+    <div class="empty-state" id="homeEmpty" hidden>
+      <i class="fa-solid fa-box-open"></i>
+      <h3>No products yet</h3>
+      <p>Products added from the admin dashboard will appear here.</p>
+    </div>
+  </section>
+
+  <!-- ================= SEARCH ================= -->
+  <section id="view-search" class="view">
+    <h1 class="page-title">Search</h1>
+    <div class="search-wrap">
+      <div class="search-bar">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input id="searchInput" type="search" placeholder="Search products, categories..." autocomplete="off" />
+      </div>
+    </div>
+    <div class="product-grid" id="searchGrid" style="padding-top:14px"></div>
+    <div class="empty-state" id="searchEmpty">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <h3 id="searchEmptyTitle">Start searching</h3>
+      <p id="searchEmptyText">Find products by name, category or description.</p>
+    </div>
+  </section>
+
+  <!-- ================= CART ================= -->
+  <section id="view-cart" class="view">
+    <h1 class="page-title">My Cart</h1>
+    <p class="page-sub" id="cartCountLabel"></p>
+
+    <div class="empty-state" id="cartGuest" hidden>
+      <i class="fa-solid fa-lock"></i>
+      <h3>Login required</h3>
+      <p>Please login to view and manage your cart.</p>
+      <button class="btn" id="cartLoginBtn"><i class="fa-solid fa-right-to-bracket"></i> Login / Register</button>
+    </div>
+
+    <div class="list-wrap" id="cartItems"></div>
+
+    <div class="empty-state" id="cartEmpty" hidden>
+      <i class="fa-solid fa-cart-shopping"></i>
+      <h3>Your cart is empty</h3>
+      <p>Browse our products and add something you love.</p>
+      <a href="#home" class="btn"><i class="fa-solid fa-store"></i> Continue Shopping</a>
+    </div>
+
+    <div class="list-wrap" id="cartSummary" hidden>
+      <div class="cart-summary">
+        <div class="sum-row"><span>Items</span><span id="sumItems">0</span></div>
+        <div class="sum-row"><span>Delivery</span><span style="color:var(--green);font-weight:600">Free</span></div>
+        <div class="sum-row total"><span>Total</span><span id="cartTotal">₹0</span></div>
+        <button class="btn" id="checkoutBtn"><i class="fa-solid fa-credit-card"></i> Proceed to Checkout</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WISHLIST ================= -->
+  <section id="view-wishlist" class="view">
+    <h1 class="page-title">My Wishlist</h1>
+    <p class="page-sub" id="wishCountLabel"></p>
+
+    <div class="empty-state" id="wishGuest" hidden>
+      <i class="fa-solid fa-lock"></i>
+      <h3>Login required</h3>
+      <p>Please login to save products to your wishlist.</p>
+      <button class="btn" id="wishLoginBtn"><i class="fa-solid fa-right-to-bracket"></i> Login / Register</button>
+    </div>
+
+    <div class="list-wrap" id="wishItems"></div>
+
+    <div class="empty-state" id="wishEmpty" hidden>
+      <i class="fa-regular fa-heart"></i>
+      <h3>No favourites yet</h3>
+      <p>Tap the heart on any product to save it here.</p>
+      <a href="#home" class="btn"><i class="fa-solid fa-store"></i> Browse Products</a>
+    </div>
+  </section>
+
+  <!-- ================= ORDERS ================= -->
+  <section id="view-orders" class="view">
+    <h1 class="page-title">My Orders</h1>
+    <p class="page-sub">Track your purchases and delivery status.</p>
+
+    <div class="empty-state" id="ordersGuest" hidden>
+      <i class="fa-solid fa-lock"></i>
+      <h3>Login required</h3>
+      <p>Please login to view your order history.</p>
+      <button class="btn" id="ordersLoginBtn"><i class="fa-solid fa-right-to-bracket"></i> Login / Register</button>
+    </div>
+
+    <div class="list-wrap" id="ordersList"></div>
+
+    <div class="empty-state" id="ordersEmpty" hidden>
+      <i class="fa-solid fa-box-open"></i>
+      <h3>No orders yet</h3>
+      <p>When you place an order it will show up here.</p>
+      <a href="#home" class="btn"><i class="fa-solid fa-store"></i> Start Shopping</a>
+    </div>
+  </section>
+
+  <!-- ================= PROFILE ================= -->
+  <section id="view-profile" class="view">
+    <h1 class="page-title">My Profile</h1>
+    <p class="page-sub">Your account information.</p>
+    <div id="profileContent"></div>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+  <section id="view-about" class="view">
+    <h1 class="page-title">About Us</h1>
+    <p class="page-sub">Who we are and what we stand for.</p>
+    <div class="static-card">
+      <h3><i class="fa-solid fa-store"></i> Welcome to Harkant Dokan</h3>
+      <p>Harkant Dokan is a modern lifestyle store dedicated to bringing comfort, quality and elegance to every home. What began as a small family venture has grown into a trusted destination for carefully curated products, backed by warm service and honest pricing.</p>
+      <p>Every item in our catalogue is hand-picked by our team to ensure it meets our standards for durability, design and value. We believe shopping should feel effortless — fast, secure and enjoyable on any device.</p>
+    </div>
+    <div class="static-card">
+      <h3><i class="fa-solid fa-bullseye"></i> Our Mission</h3>
+      <p>To make premium quality products accessible to everyone, delivered with care and supported by a team that genuinely listens.</p>
+    </div>
+    <div class="static-card">
+      <h3><i class="fa-solid fa-star"></i> Why Choose Us</h3>
+      <ul>
+        <li><i class="fa-solid fa-check"></i><span>Curated, quality-checked products</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Secure Firebase-powered accounts &amp; orders</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Free delivery on every order</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Live order tracking with status updates</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Friendly customer support, 7 days a week</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section id="view-contact" class="view">
+    <h1 class="page-title">Contact Us</h1>
+    <p class="page-sub">We usually reply within 24 hours.</p>
+    <div class="static-card">
+      <form id="contactForm">
+        <div class="field">
+          <label for="cName">Your Name</label>
+          <input id="cName" type="text" placeholder="John Doe" required />
+        </div>
+        <div class="field">
+          <label for="cEmail">Email Address</label>
+          <input id="cEmail" type="email" placeholder="you@example.com" required />
+        </div>
+        <div class="field">
+          <label for="cMessage">Message</label>
+          <textarea id="cMessage" placeholder="How can we help you?" required></textarea>
+        </div>
+        <button class="btn" type="submit" id="contactSubmit"><i class="fa-solid fa-paper-plane"></i> Send Message</button>
+      </form>
+    </div>
+    <div class="static-card">
+      <h3><i class="fa-solid fa-address-book"></i> Reach Us Directly</h3>
+      <ul>
+        <li><i class="fa-solid fa-phone"></i><span>+91 98765 43210</span></li>
+        <li><i class="fa-solid fa-envelope"></i><span>support@harkantdokan.com</span></li>
+        <li><i class="fa-solid fa-location-dot"></i><span>Harkant House, Main Market Road, India</span></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<!-- ================= BOTTOM NAV ================= -->
+<nav class="bottom-nav">
+  <a href="#home" class="nav-item active" data-nav="home">
+    <i class="fa-solid fa-house"></i><span>Home</span>
+  </a>
+  <a href="#wishlist" class="nav-item" data-nav="wishlist">
+    <i class="fa-regular fa-heart"></i><span>Wishlist</span>
+    <span class="badge" id="wishBadge" hidden>0</span>
+  </a>
+  <a href="#cart" class="nav-item" data-nav="cart">
+    <i class="fa-solid fa-cart-shopping"></i><span>Cart</span>
+    <span class="badge" id="cartBadge" hidden>0</span>
+  </a>
+  <button class="nav-item" id="menuBtn">
+    <i class="fa-solid fa-bars"></i><span>Menu</span>
+  </button>
+</nav>
+
+<!-- ================= MENU OVERLAY ================= -->
+<div class="menu-overlay" id="menuOverlay">
+  <div class="menu-sheet">
+    <div class="menu-head">
+      <div class="menu-user">
+        <div class="menu-avatar" id="menuAvatar">G</div>
+        <div>
+          <h4 id="menuName">Guest</h4>
+          <p id="menuEmail">Not signed in</p>
+        </div>
+      </div>
+      <button class="menu-close" id="menuClose"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="menu-links" id="menuLinks"></div>
   </div>
 </div>
 
-<!-- ================= ADMIN APP ================= -->
-<div id="adminApp">
-
-  <!-- SIDEBAR -->
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-brand">
-      <div class="sidebar-logo"><i class="fa-solid fa-store"></i></div>
-      <div>
-        <h2>Harkant <em>Dokan</em></h2>
-        <span>Admin Panel</span>
-      </div>
+<!-- ================= AUTH MODAL ================= -->
+<div class="modal" id="authModal">
+  <div class="modal-card">
+    <button class="modal-close" data-close="authModal"><i class="fa-solid fa-xmark"></i></button>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-tab="login">Login</button>
+      <button class="auth-tab" data-tab="register">Register</button>
     </div>
 
-    <nav class="sidebar-nav">
-      <a href="#dashboard" class="sidebar-link active" data-route="dashboard">
-        <i class="fa-solid fa-chart-pie"></i> Dashboard
-      </a>
-      <a href="#products" class="sidebar-link" data-route="products">
-        <i class="fa-solid fa-box"></i> Products
-      </a>
-      <a href="#orders" class="sidebar-link" data-route="orders">
-        <i class="fa-solid fa-receipt"></i> Orders
-      </a>
-      <a href="#slider" class="sidebar-link" data-route="slider">
-        <i class="fa-solid fa-images"></i> Slider
-      </a>
-      <a href="#messages" class="sidebar-link" data-route="messages">
-        <i class="fa-solid fa-envelope"></i> Messages
-      </a>
-    </nav>
+    <div class="auth-error" id="authError"></div>
 
-    <div class="sidebar-foot">
-      Signed in as
-      <b id="sidebarEmail">—</b>
-    </div>
-  </aside>
-
-  <div class="overlay" id="overlay"></div>
-
-  <!-- MAIN -->
-  <main class="main">
-
-    <header class="topbar">
-      <button class="hamburger" id="hamburger"><i class="fa-solid fa-bars"></i></button>
-      <h1 id="topbarTitle">Dashboard</h1>
-      <span class="who" id="topbarWho"></span>
-      <button class="btn btn-sm btn-ghost" id="topbarLogout"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
-    </header>
-
-    <!-- DASHBOARD -->
-    <section id="sec-dashboard" class="section active">
-      <div class="section-head">
-        <div>
-          <h2>Overview</h2>
-          <p>Live statistics from your store</p>
-        </div>
+    <form id="loginForm" class="auth-form">
+      <div class="field">
+        <label for="loginEmail">Email Address</label>
+        <input id="loginEmail" type="email" placeholder="you@example.com" autocomplete="email" required />
       </div>
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" placeholder="••••••••" autocomplete="current-password" required />
+      </div>
+      <button class="btn" type="submit" id="loginSubmit"><i class="fa-solid fa-right-to-bracket"></i> Login</button>
+    </form>
 
-      <div class="stats">
-        <div class="stat-card">
-          <div class="stat-icon" style="background:linear-gradient(135deg,#6d28d9,#a855f7)"><i class="fa-solid fa-box"></i></div>
-          <div><h4>Total Products</h4><b id="statProducts">0</b></div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon" style="background:linear-gradient(135deg,#0ea5e9,#38bdf8)"><i class="fa-solid fa-receipt"></i></div>
-          <div><h4>Total Orders</h4><b id="statOrders">0</b></div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon" style="background:linear-gradient(135deg,#10b981,#34d399)"><i class="fa-solid fa-users"></i></div>
-          <div><h4>Total Users</h4><b id="statUsers">0</b></div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)"><i class="fa-solid fa-envelope"></i></div>
-          <div><h4>Total Messages</h4><b id="statMessages">0</b></div>
-        </div>
+    <form id="registerForm" class="auth-form" hidden>
+      <div class="field">
+        <label for="regUsername">Username</label>
+        <input id="regUsername" type="text" placeholder="Your full name" autocomplete="name" required />
       </div>
+      <div class="field">
+        <label for="regPhone">Phone Number</label>
+        <input id="regPhone" type="tel" placeholder="9876543210" autocomplete="tel" required />
+      </div>
+      <div class="field">
+        <label for="regEmail">Email Address</label>
+        <input id="regEmail" type="email" placeholder="you@example.com" autocomplete="email" required />
+      </div>
+      <div class="field">
+        <label for="regPassword">Password</label>
+        <input id="regPassword" type="password" placeholder="Minimum 6 characters" autocomplete="new-password" required />
+      </div>
+      <div class="field">
+        <label for="regConfirm">Confirm Password</label>
+        <input id="regConfirm" type="password" placeholder="Re-enter password" autocomplete="new-password" required />
+      </div>
+      <button class="btn" type="submit" id="registerSubmit"><i class="fa-solid fa-user-plus"></i> Create Account</button>
+    </form>
 
-      <div class="section-head" style="margin-bottom:12px">
-        <div><h2>Recent Orders</h2><p>Latest 5 orders placed</p></div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr>
-          </thead>
-          <tbody id="recentOrdersBody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- PRODUCTS -->
-    <section id="sec-products" class="section">
-      <div class="section-head">
-        <div><h2>Products</h2><p>Create, edit and remove products</p></div>
-        <button class="btn" id="addProductBtn"><i class="fa-solid fa-plus"></i> Add Product</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Description</th><th>Actions</th></tr>
-          </thead>
-          <tbody id="productsBody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- ORDERS -->
-    <section id="sec-orders" class="section">
-      <div class="section-head">
-        <div><h2>Orders</h2><p>Manage all customer orders</p></div>
-      </div>
-      <div class="table-wrap">
-        <table style="min-width:1080px">
-          <thead>
-            <tr>
-              <th>Order ID</th><th>Customer</th><th>Phone</th><th>Email</th>
-              <th>Delivery Address</th><th>Date</th><th>Total</th><th>Status</th><th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="ordersBody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- SLIDER -->
-    <section id="sec-slider" class="section">
-      <div class="section-head">
-        <div><h2>Slider Images</h2><p>Images shown on the storefront hero</p></div>
-        <button class="btn" id="addSliderBtn"><i class="fa-solid fa-plus"></i> Add Image</button>
-      </div>
-      <div class="slider-grid" id="sliderGrid"></div>
-      <div class="empty-state" id="sliderEmpty" hidden>
-        <i class="fa-solid fa-images"></i>
-        <h3>No slider images</h3>
-        <p>Add an image URL to display it on the storefront.</p>
-      </div>
-    </section>
-
-    <!-- MESSAGES -->
-    <section id="sec-messages" class="section">
-      <div class="section-head">
-        <div><h2>Messages</h2><p>Contact form submissions</p></div>
-      </div>
-      <div class="table-wrap">
-        <table style="min-width:760px">
-          <thead>
-            <tr><th>Date</th><th>Sender Name</th><th>Sender Email</th><th>Message</th><th>Actions</th></tr>
-          </thead>
-          <tbody id="messagesBody"></tbody>
-        </table>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- MOBILE NAV -->
-  <nav class="mobile-nav">
-    <button data-route="dashboard" class="active"><i class="fa-solid fa-chart-pie"></i><span>Dashboard</span></button>
-    <button data-route="products"><i class="fa-solid fa-box"></i><span>Products</span></button>
-    <button data-route="orders"><i class="fa-solid fa-receipt"></i><span>Orders</span></button>
-    <button data-route="slider"><i class="fa-solid fa-images"></i><span>Slider</span></button>
-    <button data-route="messages"><i class="fa-solid fa-envelope"></i><span>Messages</span></button>
-  </nav>
-
+    <p class="auth-hint">Your password is handled securely by Firebase Authentication and is never stored in our database.</p>
+  </div>
 </div>
 
 <!-- ================= PRODUCT MODAL ================= -->
 <div class="modal" id="productModal">
   <div class="modal-card">
     <button class="modal-close" data-close="productModal"><i class="fa-solid fa-xmark"></i></button>
-    <h2 class="modal-title" id="productModalTitle">Add Product</h2>
-    <form id="productForm">
-      <input type="hidden" id="prodId" />
-      <div class="field">
-        <label for="prodName">Name</label>
-        <input id="prodName" type="text" placeholder="Product name" required />
-      </div>
-      <div class="field">
-        <label for="prodCategory">Category</label>
-        <input id="prodCategory" type="text" placeholder="e.g. Electronics" required />
-      </div>
-      <div class="field">
-        <label for="prodPrice">Price (₹)</label>
-        <input id="prodPrice" type="number" min="0" step="1" placeholder="999" required />
-      </div>
-      <div class="field">
-        <label for="prodDescription">Description</label>
-        <textarea id="prodDescription" placeholder="Product description" required></textarea>
-      </div>
-      <div class="field">
-        <label for="prodImage">Image URL</label>
-        <input id="prodImage" type="url" placeholder="https://example.com/image.jpg" required />
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-ghost" data-close="productModal">Cancel</button>
-        <button type="submit" class="btn" id="productSubmit"><i class="fa-solid fa-check"></i> Save</button>
-      </div>
-    </form>
+    <div id="productModalBody"></div>
   </div>
 </div>
 
-<!-- ================= SLIDER MODAL ================= -->
-<div class="modal" id="sliderModal">
+<!-- ================= CHECKOUT MODAL ================= -->
+<div class="modal" id="checkoutModal">
   <div class="modal-card">
-    <button class="modal-close" data-close="sliderModal"><i class="fa-solid fa-xmark"></i></button>
-    <h2 class="modal-title">Add Slider Image</h2>
-    <form id="sliderForm">
+    <button class="modal-close" data-close="checkoutModal"><i class="fa-solid fa-xmark"></i></button>
+    <h2 class="modal-title">Checkout</h2>
+    <form id="checkoutForm">
       <div class="field">
-        <label for="sliderUrl">Image URL</label>
-        <input id="sliderUrl" type="url" placeholder="https://example.com/banner.jpg" required />
+        <label for="coName">Full Name</label>
+        <input id="coName" type="text" placeholder="Your full name" required />
       </div>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-ghost" data-close="sliderModal">Cancel</button>
-        <button type="submit" class="btn" id="sliderSubmit"><i class="fa-solid fa-check"></i> Add Image</button>
+      <div class="field">
+        <label for="coPhone">Phone Number</label>
+        <input id="coPhone" type="tel" placeholder="9876543210" required />
       </div>
+      <div class="field">
+        <label for="coAddress">Delivery Address</label>
+        <textarea id="coAddress" placeholder="House no., street, area, city, PIN code" required></textarea>
+      </div>
+      <div class="sum-row total" style="margin-bottom:14px">
+        <span>Amount Payable</span><span id="coTotal">₹0</span>
+      </div>
+      <button class="btn" type="submit" id="checkoutSubmit"><i class="fa-solid fa-bag-shopping"></i> Place Order</button>
     </form>
   </div>
 </div>
@@ -512,7 +728,8 @@ tbody tr:hover td{background:#fbfaff}
 ===================================================================== */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
 import {
-  getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut
+  getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
+  signInWithEmailAndPassword, signOut
 } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
 import {
   getDatabase, ref, set, get, push, update, remove, onValue
@@ -541,19 +758,12 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
 ));
 const money = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
-const PLACEHOLDER = 'https://placehold.co/200x200/f1f0f7/6d28d9?text=No+Image';
-const STATUSES = ['Pending', 'Confirmed', 'Preparing', 'Shipped', 'Delivered', 'Cancelled'];
+const PLACEHOLDER = 'https://placehold.co/400x400/f1f0f7/6d28d9?text=Harkant+Dokan';
+const PALETTE = ['#6d28d9','#0ea5e9','#10b981','#f59e0b','#ef4444','#ec4899','#8b5cf6','#14b8a6','#f97316','#3b82f6','#a855f7','#22c55e'];
 const STATUS_COLORS = {
   Pending:'#f59e0b', Confirmed:'#3b82f6', Preparing:'#8b5cf6',
   Shipped:'#0ea5e9', Delivered:'#10b981', Cancelled:'#ef4444'
 };
-
-function fmtDate(ts) {
-  if (!ts) return '—';
-  return new Date(ts).toLocaleString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
-  });
-}
 
 function toast(msg, type = 'info') {
   const wrap = $('#toasts');
@@ -569,13 +779,13 @@ function openModal(id) {
   const m = $('#' + id);
   if (!m) return;
   m.classList.add('open');
-  document.body.style.overflow = 'hidden';
+  document.body.classList.add('modal-open');
 }
 function closeModal(id) {
   const m = $('#' + id);
   if (!m) return;
   m.classList.remove('open');
-  if (!document.querySelector('.modal.open')) document.body.style.overflow = '';
+  if (!document.querySelector('.modal.open')) document.body.classList.remove('modal-open');
 }
 
 let confirmResolver = null;
@@ -600,25 +810,132 @@ $('#confirmCancel').addEventListener('click', () => {
 /* =====================================================================
    STATE
 ===================================================================== */
+let currentUser = null;
+let userProfile = null;
 let products = {};
-let orders = [];          // flattened: { ...order, userId, _key }
-let users = {};
-let messages = {};
-let sliders = {};
-let adminUser = null;
+let categories = ['All'];
+let activeCategory = 'All';
+let cart = {};
+let wishlist = {};
+let orders = {};
+let sliderImages = [];
+let slideIndex = 0;
+let sliderTimer = null;
+let userListeners = [];
+let searchTerm = '';
 
 /* =====================================================================
-   AUTH
+   ROUTING
 ===================================================================== */
+const ROUTES = ['home', 'search', 'cart', 'wishlist', 'orders', 'profile', 'about', 'contact'];
+
+function route() {
+  let hash = (location.hash || '#home').slice(1);
+  if (!ROUTES.includes(hash)) hash = 'home';
+
+  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + hash));
+  $$('.nav-item[data-nav]').forEach(n => n.classList.toggle('active', n.dataset.nav === hash));
+
+  if (hash === 'cart') renderCart();
+  if (hash === 'wishlist') renderWishlist();
+  if (hash === 'orders') renderOrders();
+  if (hash === 'profile') renderProfile();
+
+  closeMenu();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+window.addEventListener('hashchange', route);
+
+/* =====================================================================
+   MENU
+===================================================================== */
+function openMenu() { $('#menuOverlay').classList.add('open'); document.body.classList.add('modal-open'); }
+function closeMenu() {
+  $('#menuOverlay').classList.remove('open');
+  if (!document.querySelector('.modal.open')) document.body.classList.remove('modal-open');
+}
+$('#menuBtn').addEventListener('click', openMenu);
+$('#menuClose').addEventListener('click', closeMenu);
+$('#menuOverlay').addEventListener('click', (e) => { if (e.target.id === 'menuOverlay') closeMenu(); });
+
+function buildMenu() {
+  const avatar = $('#menuAvatar');
+  const name = $('#menuName');
+  const email = $('#menuEmail');
+
+  if (currentUser) {
+    const uname = userProfile?.username || 'User';
+    avatar.textContent = uname.charAt(0).toUpperCase();
+    name.textContent = uname;
+    email.textContent = currentUser.email || '';
+  } else {
+    avatar.textContent = 'G';
+    name.textContent = 'Guest';
+    email.textContent = 'Not signed in';
+  }
+
+  const links = currentUser
+    ? [
+        ['#home', 'fa-house', 'Home'],
+        ['#profile', 'fa-user', 'My Profile'],
+        ['#orders', 'fa-box', 'My Orders'],
+        ['#wishlist', 'fa-heart', 'Wishlist'],
+        ['#cart', 'fa-cart-shopping', 'Cart'],
+        ['#about', 'fa-circle-info', 'About Us'],
+        ['#contact', 'fa-headset', 'Contact Us']
+      ]
+    : [
+        ['#home', 'fa-house', 'Home'],
+        ['#about', 'fa-circle-info', 'About Us'],
+        ['#contact', 'fa-headset', 'Contact Us']
+      ];
+
+  let html = links.map(([h, i, t]) =>
+    `<a href="${h}" class="menu-link" data-menu-link><i class="fa-solid ${i}"></i><span>${t}</span><i class="fa-solid fa-chevron-right chev"></i></a>`
+  ).join('');
+
+  html += currentUser
+    ? `<button class="menu-link danger" id="menuLogout"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></button>`
+    : `<button class="menu-link" id="menuLogin"><i class="fa-solid fa-right-to-bracket"></i><span>Login / Register</span></button>`;
+
+  $('#menuLinks').innerHTML = html;
+
+  const logoutBtn = $('#menuLogout');
+  if (logoutBtn) logoutBtn.addEventListener('click', handleLogout);
+  const loginBtn = $('#menuLogin');
+  if (loginBtn) loginBtn.addEventListener('click', () => { closeMenu(); openAuth('login'); });
+  $$('#menuLinks [data-menu-link]').forEach(a => a.addEventListener('click', closeMenu));
+}
+
+/* =====================================================================
+   AUTH UI
+===================================================================== */
+function openAuth(tab = 'login') {
+  $('#authError').classList.remove('show');
+  switchAuthTab(tab);
+  openModal('authModal');
+}
+
+function switchAuthTab(tab) {
+  $$('.auth-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  $('#loginForm').hidden = tab !== 'login';
+  $('#registerForm').hidden = tab !== 'register';
+  $('#authError').classList.remove('show');
+}
+
+$$('.auth-tab').forEach(t => t.addEventListener('click', () => switchAuthTab(t.dataset.tab)));
+
 function showAuthError(msg) {
   const el = $('#authError');
   el.textContent = msg;
-  el.style.display = 'block';
+  el.classList.add('show');
 }
 
 function authErrorMessage(err) {
   const map = {
+    'auth/email-already-in-use': 'This email address is already registered.',
     'auth/invalid-email': 'Please enter a valid email address.',
+    'auth/weak-password': 'Password must be at least 6 characters long.',
     'auth/user-not-found': 'No account found with this email address.',
     'auth/wrong-password': 'Incorrect password. Please try again.',
     'auth/invalid-credential': 'Invalid email or password.',
@@ -629,538 +946,840 @@ function authErrorMessage(err) {
   return map[err?.code] || err?.message || 'Something went wrong. Please try again.';
 }
 
+/* Login */
 $('#loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const email = $('#adminEmail').value.trim();
-  const password = $('#adminPassword').value;
+  const email = $('#loginEmail').value.trim();
+  const password = $('#loginPassword').value;
   const btn = $('#loginSubmit');
-  const errEl = $('#authError');
-  errEl.style.display = 'none';
 
   if (!email || !password) return showAuthError('Please fill in all fields.');
 
   btn.disabled = true;
   btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Signing in...';
-
   try {
     await signInWithEmailAndPassword(auth, email, password);
+    closeModal('authModal');
     $('#loginForm').reset();
-    toast('Welcome to the admin panel', 'success');
+    toast('Welcome back!', 'success');
   } catch (err) {
     showAuthError(authErrorMessage(err));
   } finally {
     btn.disabled = false;
-    btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In';
+    btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Login';
   }
 });
 
-$('#topbarLogout').addEventListener('click', async () => {
-  const ok = await confirmDialog('Logout', 'Are you sure you want to sign out of the admin panel?', 'Logout');
+/* Register */
+$('#registerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const username = $('#regUsername').value.trim();
+  const phone = $('#regPhone').value.trim();
+  const email = $('#regEmail').value.trim();
+  const password = $('#regPassword').value;
+  const confirm = $('#regConfirm').value;
+  const btn = $('#registerSubmit');
+
+  if (!username || !phone || !email || !password) return showAuthError('Please fill in all fields.');
+  if (password.length < 6) return showAuthError('Password must be at least 6 characters long.');
+  if (password !== confirm) return showAuthError('Passwords do not match.');
+
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Creating account...';
+
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    await set(ref(db, 'users/' + cred.user.uid), {
+      username,
+      phoneNumber: phone,
+      email,
+      createdAt: Date.now()
+    });
+    closeModal('authModal');
+    $('#registerForm').reset();
+    toast('Account created successfully!', 'success');
+  } catch (err) {
+    showAuthError(authErrorMessage(err));
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Create Account';
+  }
+});
+
+async function handleLogout() {
+  const ok = await confirmDialog('Logout', 'Are you sure you want to sign out of your account?', 'Logout');
   if (!ok) return;
   try {
     await signOut(auth);
+    closeMenu();
     toast('Signed out successfully');
+    location.hash = '#home';
   } catch (err) {
-    toast('Could not sign out', 'error');
+    toast('Could not sign out. Try again.', 'error');
   }
+}
+
+$('#authIndicator').addEventListener('click', () => {
+  if (currentUser) { location.hash = '#profile'; }
+  else { openAuth('login'); }
 });
 
-onAuthStateChanged(auth, (user) => {
-  adminUser = user;
+/* =====================================================================
+   AUTH STATE
+===================================================================== */
+onAuthStateChanged(auth, async (user) => {
+  currentUser = user;
 
   if (user) {
-    $('#authScreen').classList.add('hide');
-    $('#adminApp').classList.add('show');
-    $('#sidebarEmail').textContent = user.email || '—';
-    $('#topbarWho').textContent = user.email || '';
-    attachDataListeners();
-    route();
-  } else {
-    $('#authScreen').classList.remove('hide');
-    $('#adminApp').classList.remove('show');
-    detachDataListeners();
-    products = {}; orders = []; users = {}; messages = {}; sliders = {};
-  }
-});
-
-/* =====================================================================
-   ROUTING
-===================================================================== */
-const ROUTES = ['dashboard', 'products', 'orders', 'slider', 'messages'];
-const TITLES = {
-  dashboard: 'Dashboard', products: 'Products', orders: 'Orders',
-  slider: 'Slider', messages: 'Messages'
-};
-
-function route() {
-  let hash = (location.hash || '#dashboard').slice(1);
-  if (!ROUTES.includes(hash)) hash = 'dashboard';
-
-  $$('.section').forEach(s => s.classList.toggle('active', s.id === 'sec-' + hash));
-  $$('.sidebar-link').forEach(l => l.classList.toggle('active', l.dataset.route === hash));
-  $$('.mobile-nav button').forEach(b => b.classList.toggle('active', b.dataset.route === hash));
-  $('#topbarTitle').textContent = TITLES[hash];
-
-  closeSidebar();
-  window.scrollTo({ top: 0, behavior: 'auto' });
-}
-window.addEventListener('hashchange', route);
-
-$$('.sidebar-link').forEach(l => l.addEventListener('click', () => { location.hash = '#' + l.dataset.route; }));
-$$('.mobile-nav button').forEach(b => b.addEventListener('click', () => { location.hash = '#' + b.dataset.route; }));
-
-/* =====================================================================
-   SIDEBAR
-===================================================================== */
-function openSidebar() { $('#sidebar').classList.add('open'); $('#overlay').classList.add('show'); }
-function closeSidebar() { $('#sidebar').classList.remove('open'); $('#overlay').classList.remove('show'); }
-
-$('#hamburger').addEventListener('click', openSidebar);
-$('#overlay').addEventListener('click', closeSidebar);
-
-/* =====================================================================
-   DATA LISTENERS
-===================================================================== */
-let unsubscribers = [];
-
-function attachDataListeners() {
-  detachDataListeners();
-
-  unsubscribers.push(onValue(ref(db, 'products'), (snap) => {
-    products = snap.val() || {};
-    renderProducts();
-    renderStats();
-  }));
-
-  unsubscribers.push(onValue(ref(db, 'orders'), (snap) => {
-    const flat = [];
-    snap.forEach(userNode => {
-      userNode.forEach(orderNode => {
-        const v = orderNode.val() || {};
-        flat.push({ ...v, userId: userNode.key, _key: orderNode.key });
-      });
-    });
-    flat.sort((a, b) => (b.date || 0) - (a.date || 0));
-    orders = flat;
-    renderOrders();
-    renderRecentOrders();
-    renderStats();
-  }));
-
-  unsubscribers.push(onValue(ref(db, 'users'), (snap) => {
-    users = snap.val() || {};
-    renderStats();
-  }));
-
-  unsubscribers.push(onValue(ref(db, 'messages'), (snap) => {
-    messages = snap.val() || {};
-    renderMessages();
-    renderStats();
-  }));
-
-  unsubscribers.push(onValue(ref(db, 'sliderImages'), (snap) => {
-    sliders = snap.val() || {};
-    renderSliders();
-  }));
-}
-
-function detachDataListeners() {
-  unsubscribers.forEach(u => { try { u(); } catch (e) {} });
-  unsubscribers = [];
-}
-
-/* =====================================================================
-   STATS
-===================================================================== */
-function renderStats() {
-  $('#statProducts').textContent = Object.keys(products).length;
-  $('#statOrders').textContent = orders.length;
-  $('#statUsers').textContent = Object.keys(users).length;
-  $('#statMessages').textContent = Object.keys(messages).length;
-}
-
-/* =====================================================================
-   PRODUCTS
-===================================================================== */
-function renderProducts() {
-  const body = $('#productsBody');
-  const entries = Object.entries(products);
-
-  if (!entries.length) {
-    body.innerHTML = `<tr><td colspan="6">
-      <div class="empty-state" style="padding:38px 12px">
-        <i class="fa-solid fa-box-open"></i>
-        <h3>No products yet</h3>
-        <p>Click “Add Product” to create your first product.</p>
-      </div></td></tr>`;
-    return;
-  }
-
-  body.innerHTML = entries.map(([id, p]) => `
-    <tr>
-      <td>
-        <img class="thumb" src="${esc(p.imageUrl || PLACEHOLDER)}" alt=""
-             onerror="this.onerror=null;this.src='${PLACEHOLDER}'" />
-      </td>
-      <td><div class="cell-name">${esc(p.name || '—')}</div></td>
-      <td><span class="mono">${esc(p.category || '—')}</span></td>
-      <td><b>${money(p.price)}</b></td>
-      <td style="max-width:260px">
-        <div class="cell-sub" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">
-          ${esc(p.description || '—')}
-        </div>
-      </td>
-      <td>
-        <div style="display:flex;gap:8px">
-          <button class="btn btn-sm btn-ghost btn-icon" data-edit-product="${esc(id)}" title="Edit">
-            <i class="fa-solid fa-pen"></i>
-          </button>
-          <button class="btn btn-sm btn-danger btn-icon" data-del-product="${esc(id)}" title="Delete">
-            <i class="fa-solid fa-trash-can"></i>
-          </button>
-        </div>
-      </td>
-    </tr>`).join('');
-}
-
-$('#addProductBtn').addEventListener('click', () => openProductModal(null));
-
-function openProductModal(id) {
-  const editing = !!id;
-  $('#productModalTitle').textContent = editing ? 'Edit Product' : 'Add Product';
-  $('#productSubmit').innerHTML = editing
-    ? '<i class="fa-solid fa-check"></i> Update'
-    : '<i class="fa-solid fa-check"></i> Save';
-
-  if (editing && products[id]) {
-    const p = products[id];
-    $('#prodId').value = id;
-    $('#prodName').value = p.name || '';
-    $('#prodCategory').value = p.category || '';
-    $('#prodPrice').value = p.price ?? '';
-    $('#prodDescription').value = p.description || '';
-    $('#prodImage').value = p.imageUrl || '';
-  } else {
-    $('#prodId').value = '';
-    $('#productForm').reset();
-  }
-
-  openModal('productModal');
-}
-
-$('#productForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const id = $('#prodId').value;
-  const data = {
-    name: $('#prodName').value.trim(),
-    category: $('#prodCategory').value.trim(),
-    price: Number($('#prodPrice').value) || 0,
-    description: $('#prodDescription').value.trim(),
-    imageUrl: $('#prodImage').value.trim()
-  };
-
-  if (!data.name || !data.category || !data.imageUrl) {
-    toast('Please fill in all required fields', 'error');
-    return;
-  }
-
-  const btn = $('#productSubmit');
-  btn.disabled = true;
-  btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Saving...';
-
-  try {
-    if (id) {
-      await update(ref(db, 'products/' + id), data);
-      toast('Product updated', 'success');
-    } else {
-      await push(ref(db, 'products'), data);
-      toast('Product added', 'success');
+    try {
+      const snap = await get(ref(db, 'users/' + user.uid));
+      if (snap.exists()) {
+        userProfile = snap.val();
+      } else {
+        userProfile = {
+          username: (user.email || 'User').split('@')[0],
+          email: user.email || '',
+          phoneNumber: ''
+        };
+      }
+    } catch (err) {
+      userProfile = { username: (user.email || 'User').split('@')[0], email: user.email || '', phoneNumber: '' };
     }
-    closeModal('productModal');
-  } catch (err) {
-    toast('Could not save product', 'error');
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = '<i class="fa-solid fa-check"></i> Save';
+    attachUserListeners(user.uid);
+  } else {
+    userProfile = null;
+    detachUserListeners();
+    cart = {};
+    wishlist = {};
+    orders = {};
   }
+
+  updateAuthUI();
+  renderCart();
+  renderWishlist();
+  renderOrders();
+  renderProfile();
+  updateBadges();
+  updateWishlistUI();
+  buildMenu();
 });
 
-async function deleteProduct(id) {
-  const p = products[id];
-  const ok = await confirmDialog(
-    'Delete Product',
-    `Permanently delete "${p?.name || 'this product'}"? This action cannot be undone.`
-  );
-  if (!ok) return;
-  try {
-    await remove(ref(db, 'products/' + id));
-    toast('Product deleted', 'success');
-  } catch (err) {
-    toast('Could not delete product', 'error');
-  }
+function attachUserListeners(uid) {
+  detachUserListeners();
+  const u1 = onValue(ref(db, `users/${uid}/cart`), (snap) => {
+    cart = snap.val() || {};
+    renderCart();
+    updateBadges();
+  });
+  const u2 = onValue(ref(db, `users/${uid}/wishlist`), (snap) => {
+    wishlist = snap.val() || {};
+    renderWishlist();
+    updateBadges();
+    updateWishlistUI();
+  });
+  const u3 = onValue(ref(db, `orders/${uid}`), (snap) => {
+    orders = snap.val() || {};
+    renderOrders();
+  });
+  userListeners = [u1, u2, u3];
+}
+
+function detachUserListeners() {
+  userListeners.forEach(unsub => { try { unsub(); } catch (e) {} });
+  userListeners = [];
+}
+
+function updateAuthUI() {
+  const dot = $('#authDot');
+  dot.classList.toggle('online', !!currentUser);
+}
+
+function updateBadges() {
+  const cartCount = Object.values(cart).reduce((s, i) => s + (Number(i.quantity) || 0), 0);
+  const wishCount = Object.keys(wishlist).length;
+
+  const cb = $('#cartBadge'), wb = $('#wishBadge');
+  cb.textContent = cartCount;
+  cb.hidden = cartCount === 0;
+  wb.textContent = wishCount;
+  wb.hidden = wishCount === 0;
+}
+
+function updateWishlistUI() {
+  $$('.wish-btn').forEach(btn => {
+    const id = btn.dataset.wish;
+    const on = !!wishlist[id];
+    btn.classList.toggle('active', on);
+    btn.innerHTML = `<i class="fa-${on ? 'solid' : 'regular'} fa-heart"></i>`;
+  });
 }
 
 /* =====================================================================
-   ORDERS
+   DATA LISTENERS (products + slider)
 ===================================================================== */
-function renderOrders() {
-  const body = $('#ordersBody');
-
-  if (!orders.length) {
-    body.innerHTML = `<tr><td colspan="9">
-      <div class="empty-state" style="padding:38px 12px">
-        <i class="fa-solid fa-receipt"></i>
-        <h3>No orders yet</h3>
-        <p>Customer orders will appear here.</p>
-      </div></td></tr>`;
-    return;
-  }
-
-  body.innerHTML = orders.map(o => {
-    const status = o.status || 'Pending';
-    const items = Array.isArray(o.items) ? o.items : Object.values(o.items || {});
-    const itemCount = items.reduce((s, i) => s + (Number(i.quantity) || 0), 0);
-
-    return `
-    <tr>
-      <td>
-        <div class="cell-name mono">#${esc(String(o.orderId || o._key || '').slice(-8).toUpperCase())}</div>
-        <div class="cell-sub">${itemCount} item${itemCount > 1 ? 's' : ''}</div>
-      </td>
-      <td><div class="cell-name">${esc(o.username || '—')}</div></td>
-      <td><span class="mono">${esc(o.phoneNumber || '—')}</span></td>
-      <td><div class="cell-sub">${esc(o.userEmail || '—')}</div></td>
-      <td style="max-width:230px">
-        <div class="cell-sub" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">
-          ${esc(o.shippingAddress || '—')}
-        </div>
-      </td>
-      <td><div class="cell-sub">${esc(fmtDate(o.date))}</div></td>
-      <td><b>${money(o.totalAmount)}</b></td>
-      <td>
-        <select class="status-select" data-status data-uid="${esc(o.userId)}" data-oid="${esc(o._key)}"
-                style="border-color:${STATUS_COLORS[status] || '#e8e5f2'}">
-          ${STATUSES.map(s => `<option value="${s}" ${s === status ? 'selected' : ''}>${s}</option>`).join('')}
-        </select>
-      </td>
-      <td>
-        <button class="btn btn-sm btn-danger btn-icon" data-del-order data-uid="${esc(o.userId)}"
-                data-oid="${esc(o._key)}" title="Delete order">
-          <i class="fa-solid fa-trash-can"></i>
-        </button>
-      </td>
-    </tr>`;
-  }).join('');
-}
-
-function renderRecentOrders() {
-  const body = $('#recentOrdersBody');
-  const recent = orders.slice(0, 5);
-
-  if (!recent.length) {
-    body.innerHTML = `<tr><td colspan="5">
-      <div class="empty-state" style="padding:34px 12px">
-        <i class="fa-solid fa-receipt"></i>
-        <h3>No orders yet</h3>
-        <p>New orders will appear here.</p>
-      </div></td></tr>`;
-    return;
-  }
-
-  body.innerHTML = recent.map(o => {
-    const status = o.status || 'Pending';
-    return `
-    <tr>
-      <td><div class="cell-name mono">#${esc(String(o.orderId || o._key || '').slice(-8).toUpperCase())}</div></td>
-      <td><div class="cell-name">${esc(o.username || '—')}</div></td>
-      <td><b>${money(o.totalAmount)}</b></td>
-      <td>
-        <span style="padding:5px 11px;border-radius:999px;font-size:10.5px;font-weight:700;color:#fff;
-                     background:${STATUS_COLORS[status] || '#6b7280'}">${esc(status)}</span>
-      </td>
-      <td><div class="cell-sub">${esc(fmtDate(o.date))}</div></td>
-    </tr>`;
-  }).join('');
-}
-
-document.addEventListener('change', async (e) => {
-  const sel = e.target.closest('[data-status]');
-  if (!sel) return;
-  const uid = sel.dataset.uid;
-  const oid = sel.dataset.oid;
-  const status = sel.value;
-
-  try {
-    await update(ref(db, `orders/${uid}/${oid}`), { status });
-    sel.style.borderColor = STATUS_COLORS[status] || '#e8e5f2';
-    toast(`Order marked as ${status}`, 'success');
-  } catch (err) {
-    toast('Could not update order status', 'error');
-  }
+onValue(ref(db, 'products'), (snap) => {
+  products = snap.val() || {};
+  buildCategories();
+  renderHome();
+  renderSearch();
 });
 
-document.addEventListener('click', async (e) => {
-  const del = e.target.closest('[data-del-order]');
-  if (!del) return;
-  const uid = del.dataset.uid;
-  const oid = del.dataset.oid;
-
-  const ok = await confirmDialog(
-    'Delete Order',
-    'Permanently delete this order? This cannot be undone.'
-  );
-  if (!ok) return;
-
-  try {
-    await remove(ref(db, `orders/${uid}/${oid}`));
-    toast('Order deleted', 'success');
-  } catch (err) {
-    toast('Could not delete order', 'error');
-  }
+onValue(ref(db, 'sliderImages'), (snap) => {
+  sliderImages = [];
+  snap.forEach(child => {
+    const v = child.val();
+    const url = v && (v.downloadURL || v.url);
+    if (url) sliderImages.push({ id: child.key, url });
+  });
+  slideIndex = 0;
+  renderSlider();
+  startSliderAuto();
 });
 
 /* =====================================================================
    SLIDER
 ===================================================================== */
-function renderSliders() {
-  const grid = $('#sliderGrid');
-  const empty = $('#sliderEmpty');
-  const entries = Object.entries(sliders);
+function renderSlider() {
+  const slidesEl = $('#slides');
+  const dotsEl = $('#sliderDots');
 
-  if (!entries.length) {
-    grid.innerHTML = '';
-    empty.hidden = false;
+  if (!sliderImages.length) {
+    slidesEl.innerHTML = `
+      <div class="slide active">
+        <div class="slide-fallback">
+          <h2>Harkant Dokan</h2>
+          <p>Quality products, delivered with care</p>
+        </div>
+      </div>`;
+    dotsEl.innerHTML = '';
     return;
   }
 
-  empty.hidden = true;
+  slidesEl.innerHTML = sliderImages.map((s, i) => `
+    <div class="slide ${i === slideIndex ? 'active' : ''}">
+      <img src="${esc(s.url)}" alt="Slide ${i + 1}" onerror="this.onerror=null;this.src='${PLACEHOLDER}'" />
+    </div>`).join('');
 
-  grid.innerHTML = entries.map(([id, v]) => {
-    const url = v?.downloadURL || v?.url || '';
-    return `
-    <div class="slider-card">
-      <div class="prev-img">
-        <img src="${esc(url || PLACEHOLDER)}" alt="Slider image"
-             onerror="this.onerror=null;this.src='${PLACEHOLDER}'" />
+  dotsEl.innerHTML = sliderImages.map((_, i) =>
+    `<span class="${i === slideIndex ? 'active' : ''}" data-slide="${i}"></span>`
+  ).join('');
+}
+
+function goToSlide(i) {
+  if (!sliderImages.length) return;
+  slideIndex = (i + sliderImages.length) % sliderImages.length;
+  $$('#slides .slide').forEach((s, idx) => s.classList.toggle('active', idx === slideIndex));
+  $$('#sliderDots span').forEach((d, idx) => d.classList.toggle('active', idx === slideIndex));
+}
+
+function startSliderAuto() {
+  if (sliderTimer) clearInterval(sliderTimer);
+  if (sliderImages.length < 2) return;
+  sliderTimer = setInterval(() => goToSlide(slideIndex + 1), 5000);
+}
+
+$('#slidePrev').addEventListener('click', () => { goToSlide(slideIndex - 1); startSliderAuto(); });
+$('#slideNext').addEventListener('click', () => { goToSlide(slideIndex + 1); startSliderAuto(); });
+$('#sliderDots').addEventListener('click', (e) => {
+  const dot = e.target.closest('[data-slide]');
+  if (!dot) return;
+  goToSlide(Number(dot.dataset.slide));
+  startSliderAuto();
+});
+
+/* =====================================================================
+   CATEGORIES
+===================================================================== */
+function buildCategories() {
+  const set_ = new Set();
+  Object.values(products).forEach(p => {
+    if (p && p.category && String(p.category).trim()) set_.add(String(p.category).trim());
+  });
+  categories = ['All', ...Array.from(set_).sort((a, b) => a.localeCompare(b))];
+  if (!categories.includes(activeCategory)) activeCategory = 'All';
+  renderCategoryRow();
+}
+
+function renderCategoryRow() {
+  const row = $('#categoryRow');
+  row.innerHTML = categories.map((c, i) => {
+    const color = PALETTE[i % PALETTE.length];
+    return `<button class="cat-bubble ${c === activeCategory ? 'active' : ''}" data-cat="${esc(c)}" style="--c:${color}">${esc(c)}</button>`;
+  }).join('');
+}
+
+$('#categoryRow').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-cat]');
+  if (!btn) return;
+  activeCategory = btn.dataset.cat;
+  renderCategoryRow();
+  renderHome();
+});
+
+/* =====================================================================
+   PRODUCT RENDERING
+===================================================================== */
+function productCard(id, p) {
+  const inWish = !!wishlist[id];
+  const img = p.imageUrl || PLACEHOLDER;
+  return `
+  <div class="product-card" data-id="${esc(id)}">
+    <div class="p-img">
+      <img src="${esc(img)}" alt="${esc(p.name || 'Product')}" loading="lazy"
+           onerror="this.onerror=null;this.src='${PLACEHOLDER}'" />
+    </div>
+    <button class="wish-btn ${inWish ? 'active' : ''}" data-wish="${esc(id)}" aria-label="Wishlist">
+      <i class="fa-${inWish ? 'solid' : 'regular'} fa-heart"></i>
+    </button>
+    <div class="p-body">
+      <span class="p-cat">${esc(p.category || 'General')}</span>
+      <h3 class="p-name">${esc(p.name || 'Untitled Product')}</h3>
+      <div class="p-price">${money(p.price)}</div>
+      <button class="btn-add" data-add="${esc(id)}"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button>
+    </div>
+  </div>`;
+}
+
+function renderHome() {
+  const list = Object.entries(products)
+    .map(([id, p]) => ({ id, ...p }))
+    .filter(p => activeCategory === 'All' || String(p.category || '').trim() === activeCategory);
+
+  $('#homeGrid').innerHTML = list.map(p => productCard(p.id, p)).join('');
+  $('#homeEmpty').hidden = list.length > 0;
+  $('#productsTitle').textContent = activeCategory === 'All' ? 'All Products' : activeCategory;
+  $('#productCount').textContent = list.length ? `${list.length} item${list.length > 1 ? 's' : ''}` : '';
+}
+
+/* =====================================================================
+   SEARCH
+===================================================================== */
+$('#searchInput').addEventListener('input', (e) => {
+  searchTerm = e.target.value;
+  renderSearch();
+});
+
+function renderSearch() {
+  const grid = $('#searchGrid');
+  const empty = $('#searchEmpty');
+  const titleEl = $('#searchEmptyTitle');
+  const textEl = $('#searchEmptyText');
+  const term = searchTerm.trim().toLowerCase();
+
+  if (!term) {
+    grid.innerHTML = '';
+    empty.hidden = false;
+    titleEl.textContent = 'Start searching';
+    textEl.textContent = 'Find products by name, category or description.';
+    return;
+  }
+
+  const list = Object.entries(products)
+    .map(([id, p]) => ({ id, ...p }))
+    .filter(p =>
+      String(p.name || '').toLowerCase().includes(term) ||
+      String(p.category || '').toLowerCase().includes(term) ||
+      String(p.description || '').toLowerCase().includes(term)
+    );
+
+  grid.innerHTML = list.map(p => productCard(p.id, p)).join('');
+  empty.hidden = list.length > 0;
+  if (!list.length) {
+    titleEl.textContent = 'No results found';
+    textEl.textContent = `Nothing matched "${searchTerm}". Try a different keyword.`;
+  }
+}
+
+/* =====================================================================
+   PRODUCT CLICK HANDLING
+===================================================================== */
+document.addEventListener('click', (e) => {
+  const addBtn = e.target.closest('[data-add]');
+  if (addBtn) { e.stopPropagation(); addToCart(addBtn.dataset.add); return; }
+
+  const wishBtn = e.target.closest('[data-wish]');
+  if (wishBtn) { e.stopPropagation(); toggleWishlist(wishBtn.dataset.wish); return; }
+
+  const card = e.target.closest('.product-card');
+  if (card) { openProductModal(card.dataset.id); }
+});
+
+function openProductModal(id) {
+  const p = products[id];
+  if (!p) return;
+  const inWish = !!wishlist[id];
+
+  $('#productModalBody').innerHTML = `
+    <div class="pm-img">
+      <img src="${esc(p.imageUrl || PLACEHOLDER)}" alt="${esc(p.name || 'Product')}"
+           onerror="this.onerror=null;this.src='${PLACEHOLDER}'" />
+    </div>
+    <span class="p-cat">${esc(p.category || 'General')}</span>
+    <h2 class="pm-title">${esc(p.name || 'Untitled Product')}</h2>
+    <div class="pm-price">${money(p.price)}</div>
+    <p class="pm-desc">${esc(p.description || 'No description available for this product.')}</p>
+    <div class="pm-actions">
+      <button class="btn" data-add="${esc(id)}"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button>
+      <button class="wish-btn modal-wish ${inWish ? 'active' : ''}" data-wish="${esc(id)}" aria-label="Wishlist">
+        <i class="fa-${inWish ? 'solid' : 'regular'} fa-heart"></i>
+      </button>
+    </div>`;
+
+  openModal('productModal');
+}
+
+/* =====================================================================
+   CART OPERATIONS
+===================================================================== */
+async function addToCart(productId, qty = 1) {
+  if (!currentUser) {
+    toast('Please login to add items to your cart', 'error');
+    openAuth('login');
+    return;
+  }
+  const p = products[productId];
+  if (!p) { toast('Product not available', 'error'); return; }
+
+  const existing = cart[productId];
+  const quantity = (Number(existing?.quantity) || 0) + qty;
+
+  try {
+    await set(ref(db, `users/${currentUser.uid}/cart/${productId}`), {
+      productId,
+      name: p.name || '',
+      price: Number(p.price) || 0,
+      imageUrl: p.imageUrl || '',
+      quantity
+    });
+    toast('Added to cart', 'success');
+  } catch (err) {
+    toast('Could not add to cart', 'error');
+  }
+}
+
+async function changeQty(productId, delta) {
+  const item = cart[productId];
+  if (!item || !currentUser) return;
+  const newQty = (Number(item.quantity) || 0) + delta;
+
+  try {
+    if (newQty < 1) {
+      await remove(ref(db, `users/${currentUser.uid}/cart/${productId}`));
+    } else {
+      await update(ref(db, `users/${currentUser.uid}/cart/${productId}`), { quantity: newQty });
+    }
+  } catch (err) {
+    toast('Could not update quantity', 'error');
+  }
+}
+
+async function removeCartItem(productId) {
+  if (!currentUser) return;
+  try {
+    await remove(ref(db, `users/${currentUser.uid}/cart/${productId}`));
+    toast('Item removed from cart');
+  } catch (err) {
+    toast('Could not remove item', 'error');
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const q = e.target.closest('[data-qty]');
+  if (q) { changeQty(q.dataset.id, q.dataset.qty === 'inc' ? 1 : -1); return; }
+
+  const rm = e.target.closest('[data-remove]');
+  if (rm) { removeCartItem(rm.dataset.remove); return; }
+
+  const mv = e.target.closest('[data-move]');
+  if (mv) { moveToCart(mv.dataset.move); return; }
+
+  const wrm = e.target.closest('[data-wremove]');
+  if (wrm) { removeWishlistItem(wrm.dataset.wremove); }
+});
+
+function cartTotal() {
+  return Object.values(cart).reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.quantity) || 0), 0);
+}
+
+function renderCart() {
+  const guestEl = $('#cartGuest');
+  const emptyEl = $('#cartEmpty');
+  const listEl = $('#cartItems');
+  const summaryEl = $('#cartSummary');
+  const countLabel = $('#cartCountLabel');
+
+  if (!currentUser) {
+    guestEl.hidden = false;
+    emptyEl.hidden = true;
+    listEl.innerHTML = '';
+    summaryEl.hidden = true;
+    countLabel.textContent = '';
+    return;
+  }
+
+  guestEl.hidden = true;
+  const list = Object.values(cart);
+  const totalItems = list.reduce((s, i) => s + (Number(i.quantity) || 0), 0);
+
+  if (!list.length) {
+    listEl.innerHTML = '';
+    emptyEl.hidden = false;
+    summaryEl.hidden = true;
+    countLabel.textContent = '';
+    return;
+  }
+
+  emptyEl.hidden = true;
+  summaryEl.hidden = false;
+  countLabel.textContent = `${totalItems} item${totalItems > 1 ? 's' : ''} in your cart`;
+
+  listEl.innerHTML = list.map(item => `
+    <div class="cart-item">
+      <img src="${esc(item.imageUrl || PLACEHOLDER)}" alt="${esc(item.name)}"
+           onerror="this.onerror=null;this.src='${PLACEHOLDER}'" />
+      <div class="ci-info">
+        <h4>${esc(item.name)}</h4>
+        <span class="ci-price">${money(item.price)} each</span>
+        <div class="qty">
+          <button data-qty="dec" data-id="${esc(item.productId)}" aria-label="Decrease"><i class="fa-solid fa-minus"></i></button>
+          <span>${Number(item.quantity) || 1}</span>
+          <button data-qty="inc" data-id="${esc(item.productId)}" aria-label="Increase"><i class="fa-solid fa-plus"></i></button>
+        </div>
       </div>
-      <div class="meta">
-        <div class="url">${esc(url || 'No URL')}</div>
-        <button class="btn btn-sm btn-danger" data-del-slider="${esc(id)}">
-          <i class="fa-solid fa-trash-can"></i> Delete
-        </button>
+      <div class="ci-right">
+        <span class="ci-total">${money((Number(item.price) || 0) * (Number(item.quantity) || 1))}</span>
+        <button class="ci-remove" data-remove="${esc(item.productId)}" aria-label="Remove"><i class="fa-solid fa-trash-can"></i></button>
+      </div>
+    </div>`).join('');
+
+  $('#sumItems').textContent = totalItems;
+  $('#cartTotal').textContent = money(cartTotal());
+}
+
+/* =====================================================================
+   WISHLIST OPERATIONS
+===================================================================== */
+async function toggleWishlist(productId) {
+  if (!currentUser) {
+    toast('Please login to use your wishlist', 'error');
+    openAuth('login');
+    return;
+  }
+  const p = products[productId];
+  if (!p) { toast('Product not available', 'error'); return; }
+
+  try {
+    if (wishlist[productId]) {
+      await remove(ref(db, `users/${currentUser.uid}/wishlist/${productId}`));
+      toast('Removed from wishlist');
+    } else {
+      await set(ref(db, `users/${currentUser.uid}/wishlist/${productId}`), {
+        productId,
+        name: p.name || '',
+        price: Number(p.price) || 0,
+        imageUrl: p.imageUrl || ''
+      });
+      toast('Added to wishlist', 'success');
+    }
+  } catch (err) {
+    toast('Could not update wishlist', 'error');
+  }
+}
+
+async function removeWishlistItem(productId) {
+  if (!currentUser) return;
+  try {
+    await remove(ref(db, `users/${currentUser.uid}/wishlist/${productId}`));
+    toast('Removed from wishlist');
+  } catch (err) {
+    toast('Could not remove item', 'error');
+  }
+}
+
+async function moveToCart(productId) {
+  if (!currentUser) { openAuth('login'); return; }
+  const p = products[productId];
+  if (!p) { toast('Product no longer available', 'error'); return; }
+
+  try {
+    const existing = cart[productId];
+    const quantity = (Number(existing?.quantity) || 0) + 1;
+    await set(ref(db, `users/${currentUser.uid}/cart/${productId}`), {
+      productId,
+      name: p.name || wishlist[productId]?.name || '',
+      price: Number(p.price) || Number(wishlist[productId]?.price) || 0,
+      imageUrl: p.imageUrl || wishlist[productId]?.imageUrl || '',
+      quantity
+    });
+    await remove(ref(db, `users/${currentUser.uid}/wishlist/${productId}`));
+    toast('Moved to cart', 'success');
+  } catch (err) {
+    toast('Could not move item to cart', 'error');
+  }
+}
+
+function renderWishlist() {
+  const guestEl = $('#wishGuest');
+  const emptyEl = $('#wishEmpty');
+  const listEl = $('#wishItems');
+  const label = $('#wishCountLabel');
+
+  if (!currentUser) {
+    guestEl.hidden = false;
+    emptyEl.hidden = true;
+    listEl.innerHTML = '';
+    label.textContent = '';
+    return;
+  }
+
+  guestEl.hidden = true;
+  const list = Object.values(wishlist);
+
+  if (!list.length) {
+    listEl.innerHTML = '';
+    emptyEl.hidden = false;
+    label.textContent = '';
+    return;
+  }
+
+  emptyEl.hidden = true;
+  label.textContent = `${list.length} saved item${list.length > 1 ? 's' : ''}`;
+
+  listEl.innerHTML = list.map(item => `
+    <div class="cart-item">
+      <img src="${esc(item.imageUrl || PLACEHOLDER)}" alt="${esc(item.name)}"
+           onerror="this.onerror=null;this.src='${PLACEHOLDER}'" />
+      <div class="ci-info">
+        <h4>${esc(item.name)}</h4>
+        <span class="ci-price">${money(item.price)}</span>
+        <div class="wl-actions">
+          <button class="btn btn-sm" data-move="${esc(item.productId)}"><i class="fa-solid fa-cart-plus"></i> Move to Cart</button>
+          <button class="btn btn-sm btn-ghost" data-wremove="${esc(item.productId)}"><i class="fa-solid fa-trash-can"></i></button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+/* =====================================================================
+   CHECKOUT
+===================================================================== */
+$('#checkoutBtn').addEventListener('click', () => {
+  if (!currentUser) { openAuth('login'); return; }
+  if (!Object.keys(cart).length) { toast('Your cart is empty', 'error'); return; }
+
+  $('#coName').value = userProfile?.username || '';
+  $('#coPhone').value = userProfile?.phoneNumber || '';
+  $('#coAddress').value = '';
+  $('#coTotal').textContent = money(cartTotal());
+  openModal('checkoutModal');
+});
+
+$('#checkoutForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!currentUser) { closeModal('checkoutModal'); openAuth('login'); return; }
+
+  const name = $('#coName').value.trim();
+  const phone = $('#coPhone').value.trim();
+  const address = $('#coAddress').value.trim();
+
+  if (!name || !phone || !address) { toast('Please fill in all fields', 'error'); return; }
+  if (!Object.keys(cart).length) { toast('Your cart is empty', 'error'); return; }
+
+  const btn = $('#checkoutSubmit');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Placing order...';
+
+  try {
+    const orderRef = push(ref(db, `orders/${currentUser.uid}`));
+    const orderId = orderRef.key;
+
+    const items = Object.values(cart).map(i => ({
+      productId: i.productId,
+      name: i.name || '',
+      price: Number(i.price) || 0,
+      imageUrl: i.imageUrl || '',
+      quantity: Number(i.quantity) || 1
+    }));
+
+    await set(orderRef, {
+      orderId,
+      userId: currentUser.uid,
+      username: name,
+      userEmail: currentUser.email || '',
+      phoneNumber: phone,
+      shippingAddress: address,
+      items,
+      totalAmount: cartTotal(),
+      date: Date.now(),
+      status: 'Pending'
+    });
+
+    await remove(ref(db, `users/${currentUser.uid}/cart`));
+
+    closeModal('checkoutModal');
+    $('#checkoutForm').reset();
+    toast('Order placed successfully!', 'success');
+    location.hash = '#orders';
+  } catch (err) {
+    toast('Could not place order. Please try again.', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-bag-shopping"></i> Place Order';
+  }
+});
+
+/* =====================================================================
+   ORDERS
+===================================================================== */
+function renderOrders() {
+  const guestEl = $('#ordersGuest');
+  const emptyEl = $('#ordersEmpty');
+  const listEl = $('#ordersList');
+
+  if (!currentUser) {
+    guestEl.hidden = false;
+    emptyEl.hidden = true;
+    listEl.innerHTML = '';
+    return;
+  }
+
+  guestEl.hidden = true;
+  const list = Object.values(orders || {}).sort((a, b) => (b.date || 0) - (a.date || 0));
+
+  if (!list.length) {
+    listEl.innerHTML = '';
+    emptyEl.hidden = false;
+    return;
+  }
+
+  emptyEl.hidden = true;
+
+  listEl.innerHTML = list.map(o => {
+    const status = o.status || 'Pending';
+    const color = STATUS_COLORS[status] || '#6b7280';
+    const items = Array.isArray(o.items) ? o.items : Object.values(o.items || {});
+    const dateStr = o.date ? new Date(o.date).toLocaleString('en-IN', {
+      day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+    }) : '—';
+
+    return `
+    <div class="order-card">
+      <div class="order-top">
+        <div>
+          <div class="order-id">Order #${esc(String(o.orderId || '').slice(-8).toUpperCase())}</div>
+          <div class="order-date"><i class="fa-regular fa-clock"></i> ${esc(dateStr)}</div>
+        </div>
+        <span class="status-chip" style="background:${color}">${esc(status)}</span>
+      </div>
+
+      <div class="order-items">
+        ${items.map(it => `
+          <div class="oi-row">
+            <span class="nm">${esc(it.name)}</span>
+            <span class="qtyx">×${Number(it.quantity) || 1}</span>
+            <span>${money((Number(it.price) || 0) * (Number(it.quantity) || 1))}</span>
+          </div>`).join('')}
+      </div>
+
+      <div class="order-foot">
+        <div class="row"><i class="fa-solid fa-location-dot"></i><span>${esc(o.shippingAddress || '—')}</span></div>
+        <div class="row"><i class="fa-solid fa-phone"></i><span>${esc(o.phoneNumber || '—')}</span></div>
+      </div>
+
+      <div class="order-total">
+        <span>Total</span><span>${money(o.totalAmount)}</span>
       </div>
     </div>`;
   }).join('');
 }
 
-$('#addSliderBtn').addEventListener('click', () => {
-  $('#sliderForm').reset();
-  openModal('sliderModal');
-});
-
-$('#sliderForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const url = $('#sliderUrl').value.trim();
-  if (!url) { toast('Please enter an image URL', 'error'); return; }
-
-  const btn = $('#sliderSubmit');
-  btn.disabled = true;
-  btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Adding...';
-
-  try {
-    await push(ref(db, 'sliderImages'), { downloadURL: url });
-    closeModal('sliderModal');
-    toast('Slider image added', 'success');
-  } catch (err) {
-    toast('Could not add image', 'error');
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = '<i class="fa-solid fa-check"></i> Add Image';
-  }
-});
-
-document.addEventListener('click', async (e) => {
-  const del = e.target.closest('[data-del-slider]');
-  if (!del) return;
-
-  const ok = await confirmDialog(
-    'Delete Slider Image',
-    'Permanently delete this slider image? It will be removed from the storefront immediately.'
-  );
-  if (!ok) return;
-
-  try {
-    await remove(ref(db, 'sliderImages/' + del.dataset.delSlider));
-    toast('Slider image deleted', 'success');
-  } catch (err) {
-    toast('Could not delete image', 'error');
-  }
-});
-
 /* =====================================================================
-   MESSAGES
+   PROFILE
 ===================================================================== */
-function renderMessages() {
-  const body = $('#messagesBody');
-  const entries = Object.entries(messages)
-    .sort((a, b) => (b[1].date || 0) - (a[1].date || 0));
+function renderProfile() {
+  const el = $('#profileContent');
 
-  if (!entries.length) {
-    body.innerHTML = `<tr><td colspan="5">
-      <div class="empty-state" style="padding:38px 12px">
-        <i class="fa-solid fa-envelope-open"></i>
-        <h3>No messages yet</h3>
-        <p>Messages sent from the storefront contact form will appear here.</p>
-      </div></td></tr>`;
+  if (!currentUser) {
+    el.innerHTML = `
+      <div class="empty-state">
+        <i class="fa-solid fa-user-lock"></i>
+        <h3>You are not signed in</h3>
+        <p>Login or create an account to access your profile, orders and wishlist.</p>
+        <button class="btn" id="profileLoginBtn"><i class="fa-solid fa-right-to-bracket"></i> Login / Register</button>
+      </div>`;
+    const btn = $('#profileLoginBtn');
+    if (btn) btn.addEventListener('click', () => openAuth('login'));
     return;
   }
 
-  body.innerHTML = entries.map(([id, m]) => `
-    <tr>
-      <td><div class="cell-sub">${esc(fmtDate(m.date))}</div></td>
-      <td><div class="cell-name">${esc(m.name || '—')}</div></td>
-      <td><div class="cell-sub">${esc(m.email || '—')}</div></td>
-      <td style="max-width:340px">
-        <div class="cell-sub" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">
-          ${esc(m.message || '—')}
-        </div>
-      </td>
-      <td>
-        <button class="btn btn-sm btn-danger btn-icon" data-del-msg="${esc(id)}" title="Delete message">
-          <i class="fa-solid fa-trash-can"></i>
-        </button>
-      </td>
-    </tr>`).join('');
+  const uname = userProfile?.username || 'User';
+  const joined = userProfile?.createdAt
+    ? new Date(userProfile.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+    : '—';
+
+  el.innerHTML = `
+    <div class="profile-card">
+      <div class="avatar">${esc(uname.charAt(0).toUpperCase())}</div>
+      <h3>${esc(uname)}</h3>
+      <p class="muted">${esc(currentUser.email || '')}</p>
+
+      <ul class="profile-list">
+        <li><i class="fa-solid fa-user"></i><span>Username</span><b>${esc(userProfile?.username || '—')}</b></li>
+        <li><i class="fa-solid fa-phone"></i><span>Phone Number</span><b>${esc(userProfile?.phoneNumber || '—')}</b></li>
+        <li><i class="fa-solid fa-envelope"></i><span>Email</span><b>${esc(currentUser.email || '—')}</b></li>
+        <li><i class="fa-solid fa-calendar-days"></i><span>Member Since</span><b>${esc(joined)}</b></li>
+      </ul>
+
+      <button class="btn btn-danger" id="profileLogout">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </button>
+    </div>`;
+
+  $('#profileLogout').addEventListener('click', handleLogout);
 }
 
-document.addEventListener('click', async (e) => {
-  const del = e.target.closest('[data-del-msg]');
-  if (!del) return;
+/* =====================================================================
+   CONTACT FORM
+===================================================================== */
+$('#contactForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = $('#cName').value.trim();
+  const email = $('#cEmail').value.trim();
+  const message = $('#cMessage').value.trim();
 
-  const ok = await confirmDialog('Delete Message', 'Permanently delete this message?', 'Delete');
-  if (!ok) return;
+  if (!name || !email || !message) { toast('Please fill in all fields', 'error'); return; }
+
+  const btn = $('#contactSubmit');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Sending...';
 
   try {
-    await remove(ref(db, 'messages/' + del.dataset.delMsg));
-    toast('Message deleted', 'success');
+    await push(ref(db, 'messages'), {
+      name,
+      email,
+      message,
+      date: Date.now()
+    });
+    $('#contactForm').reset();
+    toast('Message sent successfully!', 'success');
   } catch (err) {
-    toast('Could not delete message', 'error');
+    toast('Could not send message. Try again.', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send Message';
   }
 });
 
 /* =====================================================================
-   PRODUCT ACTIONS (delegated)
+   LOGIN PROMPT BUTTONS
 ===================================================================== */
-document.addEventListener('click', (e) => {
-  const edit = e.target.closest('[data-edit-product]');
-  if (edit) { openProductModal(edit.dataset.editProduct); return; }
-
-  const del = e.target.closest('[data-del-product]');
-  if (del) { deleteProduct(del.dataset.delProduct); }
+['#cartLoginBtn', '#wishLoginBtn', '#ordersLoginBtn'].forEach(sel => {
+  const el = $(sel);
+  if (el) el.addEventListener('click', () => openAuth('login'));
 });
 
 /* =====================================================================
-   GLOBAL MODAL CLOSE
+   GLOBAL MODAL CLOSE HANDLERS
 ===================================================================== */
 document.addEventListener('click', (e) => {
   const closer = e.target.closest('[data-close]');
@@ -1174,6 +1793,8 @@ document.addEventListener('click', (e) => {
    BOOT
 ===================================================================== */
 route();
+buildMenu();
+renderCategoryRow();
 </script>
 </body>
 </html>
